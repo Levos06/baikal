@@ -1,0 +1,334 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8">
+<style>
+@page { size: A4 landscape; margin: 12mm 10mm; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1a1a2e; font-size: 10px; line-height: 1.45; }
+h1 { font-size: 19px; margin: 0 0 2px; color: #16213e; }
+h2 { font-size: 15px; margin: 20px 0 6px; color: #0f3460; border-bottom: 2px solid #0f3460; padding-bottom: 3px; }
+h3 { font-size: 12px; margin: 12px 0 3px; color: #16213e; }
+.sub { color: #666; font-size: 10px; margin-bottom: 10px; }
+table.main { border-collapse: collapse; width: 100%; font-size: 8.3px; }
+table.main th, table.main td { border: 1px solid #c5cdd6; padding: 3px 4px; vertical-align: top; }
+table.main th { background: #0f3460; color: #fff; font-weight: 600; text-align: center; font-size: 8px; }
+td.num { text-align: center; color: #888; }
+td.nm { font-weight: 600; width: 92px; }
+.fold { font-weight: 400; color: #999; font-size: 7px; margin-top: 1px; }
+td.idea { width: 200px; color: #333; }
+td.lay { text-align: center; font-family: "SF Mono", Menlo, monospace; font-size: 7.6px; background: #f3f6fa; white-space: nowrap; }
+td.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.top { background: #d8f0dd; font-weight: 700; }
+.ep { color: #999; font-size: 7px; }
+.legend { font-size: 8.5px; color: #444; margin: 7px 0 0; background: #f3f6fa; padding: 6px 9px; border-radius: 4px; }
+.legend code { background: #e2e8f0; padding: 0 3px; border-radius: 2px; font-size: 8px; }
+.note { font-size: 8.5px; color: #555; margin-top: 6px; }
+.grp { background: #eef2f7; padding: 4px 8px; border-left: 4px solid #0f3460; margin: 16px 0 4px; font-weight: 600; font-size: 12px; color: #0f3460; }
+p { margin: 4px 0; }
+.metric { font-variant-numeric: tabular-nums; }
+b.good { color: #1a7a33; } b.bad { color: #a02020; }
+.detail { font-size: 10px; }
+.detail td { padding-right: 14px; }
+ul { margin: 4px 0 4px 0; padding-left: 18px; }
+li { margin: 2px 0; }
+.pb { page-break-before: always; }
+.chart { width: 100%; margin: 4px 0; }
+.chart svg { width: 100%; height: auto; max-height: 78mm; }
+</style></head><body>
+
+<h1>Серия экспериментов General MPNN — классификация хитов Baikal-GVD</h1>
+<div class="sub">Темпоральный граф k=4 · 1000 виртуальных эпох (200 батчей/эпоха) · валидация по метрике Precision@Recall · 13 экспериментов, май–июнь 2026</div>
+
+<table class="main">
+<thead><tr>
+<th>#</th><th>Эксперимент</th><th>Идея</th>
+<th>Слой 1</th><th>Слой 2</th><th>Слой 3</th><th>Слой 4</th>
+<th>Пара-<br>метры</th><th>Batch</th><th>Событий<br>(всего)</th>
+<th>Финал<br>P@R0.9</th><th>Финал<br>P@R0.95</th><th>Лучшее<br>P@R0.9</th><th>Лучшее<br>P@R0.95</th>
+</tr></thead>
+<tbody>
+<tr>
+<td class='num'>1</td>
+<td class='nm'>General MPNN (бейзлайн)<div class='fold'>2026-05-05_general_mpnn_k4</div></td>
+<td class='idea'>Замена готовых GATv2-слоёв на собственный MPNN: сообщение и обновление — MLP, агрегация mean, остаточные связи.</td>
+<td class='lay'>k4</td><td class='lay'>k4</td><td class='lay'>k4</td><td class='lay'>FC</td>
+<td class='r'>3,072,258</td>
+<td class='r'>128</td>
+<td class='r'>25.6 млн</td>
+<td class='r'>0.9643</td>
+<td class='r'>0.9310*</td>
+<td class='r'>0.9643</td>
+<td class='r'>0.9315* <span class='ep'>@900*</span></td>
+</tr><tr>
+<td class='num'>2</td>
+<td class='nm'>CosSim β=0.7<div class='fold'>2026-05-07_general_mpnn_cos_sim_beta07_k4</div></td>
+<td class='idea'>К базе на слоях 2–3 добавляются динамические рёбра между хитами с косинусной близостью скрытых состояний > 0.7.</td>
+<td class='lay'>k4</td><td class='lay'>k4+cos</td><td class='lay'>k4+cos</td><td class='lay'>FC</td>
+<td class='r'>3,072,258</td>
+<td class='r'>32</td>
+<td class='r'>6.4 млн</td>
+<td class='r'>0.9565</td>
+<td class='r'>0.9234</td>
+<td class='r'>0.9565</td>
+<td class='r'>0.9364 <span class='ep'>@607</span></td>
+</tr><tr>
+<td class='num'>3</td>
+<td class='nm'>CosSim β=0.5<div class='fold'>2026-05-11_general_mpnn_cos_sim_beta05_k4</div></td>
+<td class='idea'>То же, что β=0.7, но более мягкий порог 0.5 → больше дополнительных рёбер на слоях 2–3.</td>
+<td class='lay'>k4</td><td class='lay'>k4+cos</td><td class='lay'>k4+cos</td><td class='lay'>FC</td>
+<td class='r'>3,072,258</td>
+<td class='r'>32</td>
+<td class='r'>6.4 млн</td>
+<td class='r'>0.9563</td>
+<td class='r'>0.9252</td>
+<td class='r'>0.9582</td>
+<td class='r'>0.9387 <span class='ep'>@888</span></td>
+</tr><tr>
+<td class='num'>4</td>
+<td class='nm'>CosSim Top-8<div class='fold'>2026-05-08_general_mpnn_cos_sim_top8_k4</div></td>
+<td class='idea'>Вместо порога — на слоях 2–3 каждому узлу добавляются ровно 8 ближайших по косинусу соседей.</td>
+<td class='lay'>k4</td><td class='lay'>k4+top8</td><td class='lay'>k4+top8</td><td class='lay'>FC</td>
+<td class='r'>3,072,258</td>
+<td class='r'>32</td>
+<td class='r'>6.4 млн</td>
+<td class='r'>0.9586</td>
+<td class='r'>0.9228</td>
+<td class='r'>0.9586</td>
+<td class='r'>0.9337 <span class='ep'>@919</span></td>
+</tr><tr>
+<td class='num'>5</td>
+<td class='nm'>Геометрия на рёбрах (3 скаляра)<div class='fold'>2026-05-10_mpnn_edge_geom_k4</div></td>
+<td class='idea'>В сообщение MLP добавлен вектор ребра e=[Δt, Δr, s²] в z-нормированном пространстве — на всех 4 слоях.</td>
+<td class='lay'>k4+e</td><td class='lay'>k4+e</td><td class='lay'>k4+e</td><td class='lay'>FC+e</td>
+<td class='r'>3,078,402</td>
+<td class='r'>48</td>
+<td class='r'>9.6 млн</td>
+<td class='r'>0.9625</td>
+<td class='r'>0.9337</td>
+<td class='r'>0.9625</td>
+<td class='r'>0.9411 <span class='ep'>@734</span></td>
+</tr><tr>
+<td class='num'>6</td>
+<td class='nm'>Обучаемые рёбра 3×8<div class='fold'>2026-05-11_mpnn_edge3_learnable8_k4</div></td>
+<td class='idea'>Каждый из 3 скаляров ребра умножается на обучаемый вектор R⁸ → 24-D эмбеддинг ребра (на слой), вместо подачи 3 чисел одним куском.</td>
+<td class='lay'>k4+E</td><td class='lay'>k4+E</td><td class='lay'>k4+E</td><td class='lay'>FC+E</td>
+<td class='r'>3,121,506</td>
+<td class='r'>48</td>
+<td class='r'>9.6 млн</td>
+<td class='r'>0.9634</td>
+<td class='r'>0.9298</td>
+<td class='r'>0.9634</td>
+<td class='r' class='top'>0.9446 <span class='ep'>@893</span></td>
+</tr><tr>
+<td class='num'>7</td>
+<td class='nm'>Обучаемые рёбра 3×32<div class='fold'>2026-05-11_mpnn_edge3_learnable32_k4</div></td>
+<td class='idea'>То же, но вектор R³² → 96-D эмбеддинг ребра. Проверка, поможет ли бо́льшая размерность разложения.</td>
+<td class='lay'>k4+E</td><td class='lay'>k4+E</td><td class='lay'>k4+E</td><td class='lay'>FC+E</td>
+<td class='r'>3,269,250</td>
+<td class='r'>48</td>
+<td class='r'>9.6 млн</td>
+<td class='r'>0.9634</td>
+<td class='r'>0.9346</td>
+<td class='r'>0.9634</td>
+<td class='r'>0.9441 <span class='ep'>@741</span></td>
+</tr><tr>
+<td class='num'>8</td>
+<td class='nm'>Мастер-вершина (среднее)<div class='fold'>2026-05-09_mpnn_master_vertex_k4</div></td>
+<td class='idea'>Одна мастер-вершина на событие (инициализация = среднее по хитам), двунаправленная звезда мастер↔хиты на слоях 1–3; на FC мастер отброшен.</td>
+<td class='lay'>k4+z</td><td class='lay'>k4+z</td><td class='lay'>k4+z</td><td class='lay'>FCh</td>
+<td class='r'>3,072,258</td>
+<td class='r'>128</td>
+<td class='r'>25.6 млн</td>
+<td class='r'>0.9660</td>
+<td class='r'>0.9385</td>
+<td class='r'>0.9660</td>
+<td class='r'>0.9431 <span class='ep'>@947</span></td>
+</tr><tr>
+<td class='num'>9</td>
+<td class='nm'>Мастер + 12-D геом. рёбра<div class='fold'>2026-05-11_mpnn_master_vertex_edge12_fc_master_k4</div></td>
+<td class='idea'>Мастер (среднее) на всех 4 слоях, мастер сохраняется и на FC; рёбра несут 12-мерную явную геометрию (направление, log r, tof и т.д.).</td>
+<td class='lay'>k4+z+e</td><td class='lay'>k4+z+e</td><td class='lay'>k4+z+e</td><td class='lay'>FC+z+e</td>
+<td class='r'>3,096,834</td>
+<td class='r'>48</td>
+<td class='r'>9.6 млн</td>
+<td class='r'>0.9636</td>
+<td class='r'>0.9364</td>
+<td class='r'>0.9636</td>
+<td class='r'>0.9430 <span class='ep'>@929</span></td>
+</tr><tr>
+<td class='num'>10</td>
+<td class='nm'>Attention-мастер (FC по хитам)<div class='fold'>2026-05-13_mpnn_master_attn_token_k4</div></td>
+<td class='idea'>Мастер — обучаемый [CLS]-токен с softmax-вниманием по хитам (вместо среднего); звезда на слоях 1–3, на FC мастер отброшен.</td>
+<td class='lay'>k4+z</td><td class='lay'>k4+z</td><td class='lay'>k4+z</td><td class='lay'>FCh</td>
+<td class='r'>3,116,716</td>
+<td class='r'>128</td>
+<td class='r'>25.6 млн</td>
+<td class='r'>0.9654</td>
+<td class='r'>0.9363</td>
+<td class='r'>0.9655</td>
+<td class='r'>0.9423 <span class='ep'>@899</span></td>
+</tr><tr>
+<td class='num'>11</td>
+<td class='nm'>Attention-мастер (FC + мастер)<div class='fold'>2026-05-14_mpnn_master_attn_token_fc_master_k4</div></td>
+<td class='idea'>Тот же attention-мастер, но на слое 4 мастер НЕ отбрасывается: FC по хитам ∪ звезда. Лучшая модель серии.</td>
+<td class='lay'>k4+z</td><td class='lay'>k4+z</td><td class='lay'>k4+z</td><td class='lay'>FC+z</td>
+<td class='r'>3,116,716</td>
+<td class='r'>128</td>
+<td class='r'>25.6 млн</td>
+<td class='r'>0.9662</td>
+<td class='r'>0.9419</td>
+<td class='r' class='top'>0.9662</td>
+<td class='r'>0.9445 <span class='ep'>@963</span></td>
+</tr><tr>
+<td class='num'>12</td>
+<td class='nm'>FC на слое 2<div class='fold'>2026-06-23_mpnn_fc2_master_k4</div></td>
+<td class='idea'>Attention-мастер на всех слоях, но полный граф перенесён на слой 2 (раньше) — проверка, нужен ли локальный разогрев перед глобальным обменом.</td>
+<td class='lay'>k4+z</td><td class='lay'>FC+z</td><td class='lay'>k4+z</td><td class='lay'>k4+z</td>
+<td class='r'>3,116,716</td>
+<td class='r'>48</td>
+<td class='r'>9.6 млн</td>
+<td class='r'>0.9616</td>
+<td class='r'>0.9297</td>
+<td class='r'>0.9619</td>
+<td class='r'>0.9413 <span class='ep'>@786</span></td>
+</tr><tr>
+<td class='num'>13</td>
+<td class='nm'>Обучаемые рёбра + attention-мастер<div class='fold'>2026-06-23_mpnn_edge_learn8_master_k4</div></td>
+<td class='idea'>Комбинация двух лучших идей: обучаемые рёбра 3×8 (как edge3_learn8) + attention-мастер на всех слоях включая FC (как attn_fc_master). Рёбра мастера = нули.</td>
+<td class='lay'>k4+z+E</td><td class='lay'>k4+z+E</td><td class='lay'>k4+z+E</td><td class='lay'>FC+z+E</td>
+<td class='r'>3,165,964</td>
+<td class='r'>48</td>
+<td class='r'>9.6 млн</td>
+<td class='r'>0.9632</td>
+<td class='r'>0.9405</td>
+<td class='r'>0.9632</td>
+<td class='r'>0.9406 <span class='ep'>@777</span></td>
+</tr>
+</tbody></table>
+
+<h3 style="margin-top:12px">Лучшее P@R0.95 в зависимости от числа увиденных событий</h3>
+<div class="chart"><svg viewBox="0 0 1000 330" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Arial,sans-serif">
+<rect x="64" y="16" width="748" height="272" fill="#fbfcfe" stroke="#c5cdd6"/>
+<line x1="64" y1="288.0" x2="812" y2="288.0" stroke="#e7ecf2"/>
+<text x="57" y="291.0" font-size="10" fill="#555" text-anchor="end">0.930</text>
+<line x1="64" y1="224.0" x2="812" y2="224.0" stroke="#e7ecf2"/>
+<text x="57" y="227.0" font-size="10" fill="#555" text-anchor="end">0.934</text>
+<line x1="64" y1="160.0" x2="812" y2="160.0" stroke="#e7ecf2"/>
+<text x="57" y="163.0" font-size="10" fill="#555" text-anchor="end">0.938</text>
+<line x1="64" y1="96.0" x2="812" y2="96.0" stroke="#e7ecf2"/>
+<text x="57" y="99.0" font-size="10" fill="#555" text-anchor="end">0.942</text>
+<line x1="64" y1="32.0" x2="812" y2="32.0" stroke="#e7ecf2"/>
+<text x="57" y="35.0" font-size="10" fill="#555" text-anchor="end">0.946</text>
+<line x1="64.0" y1="16" x2="64.0" y2="288" stroke="#e7ecf2"/>
+<text x="64.0" y="303" font-size="10" fill="#555" text-anchor="middle">0</text>
+<line x1="197.6" y1="16" x2="197.6" y2="288" stroke="#e7ecf2"/>
+<text x="197.6" y="303" font-size="10" fill="#555" text-anchor="middle">5</text>
+<line x1="331.1" y1="16" x2="331.1" y2="288" stroke="#e7ecf2"/>
+<text x="331.1" y="303" font-size="10" fill="#555" text-anchor="middle">10</text>
+<line x1="464.7" y1="16" x2="464.7" y2="288" stroke="#e7ecf2"/>
+<text x="464.7" y="303" font-size="10" fill="#555" text-anchor="middle">15</text>
+<line x1="598.3" y1="16" x2="598.3" y2="288" stroke="#e7ecf2"/>
+<text x="598.3" y="303" font-size="10" fill="#555" text-anchor="middle">20</text>
+<line x1="731.9" y1="16" x2="731.9" y2="288" stroke="#e7ecf2"/>
+<text x="731.9" y="303" font-size="10" fill="#555" text-anchor="middle">25</text>
+<text x="438.0" y="326" font-size="11" fill="#16213e" text-anchor="middle">Увидено событий за обучение, млн</text>
+<text x="14" y="152.0" font-size="11" fill="#16213e" text-anchor="middle" transform="rotate(-90 14 152.0)">Лучшее P@R0.95</text>
+<circle cx="235.0" cy="148.8" r="4" fill="#0f3460" stroke="#fff" stroke-width="0.8"/>
+<text x="244.0" y="151.8" font-size="9" fill="#222">CosSim β=0.5 <tspan fill="#888">0.9387</tspan></text>
+<circle cx="235.0" cy="185.6" r="4" fill="#0f3460" stroke="#fff" stroke-width="0.8"/>
+<text x="244.0" y="188.6" font-size="9" fill="#222">CosSim β=0.7 <tspan fill="#888">0.9364</tspan></text>
+<circle cx="235.0" cy="228.8" r="4" fill="#0f3460" stroke="#fff" stroke-width="0.8"/>
+<text x="244.0" y="231.8" font-size="9" fill="#222">CosSim Top-8 <tspan fill="#888">0.9337</tspan></text>
+<circle cx="320.5" cy="54.4" r="4" fill="#0f3460" stroke="#fff" stroke-width="0.8"/>
+<text x="329.5" y="57.4" font-size="9" fill="#222">Обучаемые рёбра 3×8 <tspan fill="#888">0.9446</tspan></text>
+<line x1="324.5" y1="62.4" x2="328.5" y2="65.4" stroke="#b8c2cc" stroke-width="0.7"/>
+<circle cx="320.5" cy="62.4" r="4" fill="#0f3460" stroke="#fff" stroke-width="0.8"/>
+<text x="329.5" y="68.4" font-size="9" fill="#222">Обучаемые рёбра 3×32 <tspan fill="#888">0.9441</tspan></text>
+<circle cx="320.5" cy="80.0" r="4" fill="#0f3460" stroke="#fff" stroke-width="0.8"/>
+<text x="329.5" y="83.0" font-size="9" fill="#222">Мастер + 12-D геом. рёбра <tspan fill="#888">0.9430</tspan></text>
+<circle cx="320.5" cy="107.2" r="4" fill="#0f3460" stroke="#fff" stroke-width="0.8"/>
+<text x="329.5" y="110.2" font-size="9" fill="#222">FC на слое 2 <tspan fill="#888">0.9413</tspan></text>
+<line x1="324.5" y1="110.4" x2="328.5" y2="118.2" stroke="#b8c2cc" stroke-width="0.7"/>
+<circle cx="320.5" cy="110.4" r="4" fill="#0f3460" stroke="#fff" stroke-width="0.8"/>
+<text x="329.5" y="121.2" font-size="9" fill="#222">Геометрия на рёбрах (3 скаляра) <tspan fill="#888">0.9411</tspan></text>
+<line x1="324.5" y1="118.4" x2="328.5" y2="129.2" stroke="#b8c2cc" stroke-width="0.7"/>
+<circle cx="320.5" cy="118.4" r="4" fill="#0f3460" stroke="#fff" stroke-width="0.8"/>
+<text x="329.5" y="132.2" font-size="9" fill="#222">Обучаемые рёбра + attention-мастер <tspan fill="#888">0.9406</tspan></text>
+<circle cx="747.9" cy="56.0" r="4" fill="#0f3460" stroke="#fff" stroke-width="0.8"/>
+<text x="756.9" y="59.0" font-size="9" fill="#222">Attention-мастер (FC + мастер) <tspan fill="#888">0.9445</tspan></text>
+<circle cx="747.9" cy="78.4" r="4" fill="#0f3460" stroke="#fff" stroke-width="0.8"/>
+<text x="756.9" y="81.4" font-size="9" fill="#222">Мастер-вершина (среднее) <tspan fill="#888">0.9431</tspan></text>
+<circle cx="747.9" cy="91.2" r="4" fill="#0f3460" stroke="#fff" stroke-width="0.8"/>
+<text x="756.9" y="94.2" font-size="9" fill="#222">Attention-мастер (FC по хитам) <tspan fill="#888">0.9423</tspan></text>
+<circle cx="747.9" cy="264.0" r="4" fill="#a02020" stroke="#fff" stroke-width="0.8"/>
+<text x="756.9" y="267.0" font-size="9" fill="#222">General MPNN (бейзлайн)* <tspan fill="#888">0.9315</tspan></text>
+</svg></div>
+<div class="note" style="margin-top:2px">Число увиденных событий определяется размером батча (6.4 / 9.6 / 25.6 млн соответствуют batch 32 / 48 / 128); это бюджет данных, а не качество — видно, что метрика им не определяется. <b>*</b> — бейзлайн, P@R0.95 пересчитан по чекпоинтам.</div>
+
+<div class="legend">
+<b>Обозначения слоёв.</b>
+<code>k4</code> — локальный граф по времени |i−j|≤4 (mean-агрегация, MLP-сообщение и обновление, остаточная связь, ширина 256). &nbsp;
+<code>FC</code> — полный граф (все хиты события). &nbsp;
+<code>+z</code> — + двунаправленная «звезда» мастер↔хиты. &nbsp;
+<code>FCh</code> — FC только по хитам (мастер отброшен). &nbsp;
+<code>FC+z</code> — FC по хитам + звезда (мастер сохранён). &nbsp;
+<code>+cos / +top8</code> — динамические рёбра по косинусной близости (порог / top-8). &nbsp;
+<code>+e</code> — сырые геом. признаки ребра. &nbsp;
+<code>+E</code> — обучаемый эмбеддинг ребра (скаляр×вектор).
+</div>
+
+<div class="note">
+<b>Методика метрик.</b> Все модели обучались 1000 виртуальных эпох (1 эпоха = 200 батчей). «Событий всего» = 1000 × 200 × batch.
+<b>P@R0.95</b> — из обучающих логов (финал = эпоха 1000; лучшее = лучшая эпоха за прогон, в столбце указана её эпоха).
+<b>P@R0.9</b> в логах не сохранялся (кроме бейзлайна), поэтому пересчитан по чекпоинтам (каждые 100 эпох) на едином фиксированном валидационном наборе ~12 000 событий; «лучшее P@R0.9» = максимум по 10 чекпоинтам.
+<b>*</b> у бейзлайна P@R0.95 тоже не логировался → пересчитан по чекпоинтам (для P@R0.9 у него в логе есть пик 0.9705 @ эп. 985; см. описание).
+Поскольку P@R0.9 берётся лишь по 10 чекпоинтам, его «лучшее» может слегка занижать истинный межчекпоинтный пик. Зелёным выделены максимумы по столбцам «лучшее».
+</div>
+
+<h2 class="pb">Подробные описания (по тематическим группам)</h2>
+
+<div class="grp">0. Бейзлайн: переход от GATv2 к собственному MPNN</div>
+<p><b>General MPNN (2026-05-05).</b> Отправная точка всей серии. Вместо готовых слоёв внимания <code>GATv2Conv</code> реализован собственный слой передачи сообщений: сообщение от соседа = MLP([h_i, h_j]) (2 слоя, GELU, LayerNorm, скрытая размерность max(in,out)×2), обновление узла = MLP([h_i, агрегат]); агрегация — среднее. Три локальных слоя k=4 + остаточные связи, четвёртый слой — полный граф внутри события. Это дало главный качественный скачок серии: <b class="good">P@R0.9 вырос с ≈0.957 (лучшие GATv2) до 0.9705</b> (эп. 985). Вывод: для этой задачи нелинейное MLP-взаимодействие признаков пары хитов важнее, чем взвешивание линейных проекций во внимании GATv2. По более строгой метрике P@R0.95 бейзлайн даёт ≈0.9383 — точка отсчёта для всех последующих модификаций.</p>
+
+<div class="grp">1. Динамические рёбра по косинусной близости (слои 2–3)</div>
+<p>Гипотеза: добавить к временно́му графу рёбра между «семантически похожими» хитами — по косинусу скрытых состояний после предыдущего слоя. Три варианта отбора:</p>
+<ul>
+<li><b>CosSim β=0.7</b> — порог 0.7. Лучшее P@R0.95 <b>0.9364</b> — <b class="bad">ниже бейзлайна</b> (0.9383).</li>
+<li><b>CosSim β=0.5</b> — мягче порог, больше рёбер. Лучшее <b>0.9387</b> — практически на уровне бейзлайна, лучший из косинусных, но без выигрыша.</li>
+<li><b>CosSim Top-8</b> — фиксированные 8 ближайших соседей вместо порога. Лучшее <b>0.9337</b> — ниже всех.</li>
+</ul>
+<p><b>Вывод группы:</b> ни один вариант динамических рёбер не превзошёл бейзлайн. Эвристическое досоединение по косинусу вносит больше шума, чем сигнала, и/или мешает градиентам. Ветка закрыта. (Все три — batch 32 из-за квадратичного роста числа рёбер, поэтому и меньше всего «увиденных» событий — 6.4 млн.)</p>
+
+<div class="grp">2. Признаки на рёбрах (физическая геометрия)</div>
+<p>Идея: подать в сообщение явные геометрические отношения пары хитов, которые из узловых признаков напрямую не восстановить.</p>
+<ul>
+<li><b>Геометрия 3 скаляра</b> (edge_geom): ребро несёт e=[Δt, Δr, s²] (s² — интервал Минковского) в z-нормированном виде, на всех слоях. Лучшее P@R0.95 <b class="good">0.9411</b> — уверенный плюс к бейзлайну без всякого мастера.</li>
+<li><b>Обучаемые рёбра 3×8</b> (edge3_learn8): каждый скаляр умножается на обучаемый вектор R⁸ → 24-мерный эмбеддинг ребра. Лучшее <b class="good">0.9446</b> — один из двух лучших результатов всей серии. Разреженное обучаемое разложение по базису из физических скаляров оказалось выгоднее, чем подача трёх чисел одним куском.</li>
+<li><b>Обучаемые рёбра 3×32</b> (edge3_learn32): вектор R³² → 96-D. Лучшее <b>0.9441</b> — не выше, чем у 8 (хотя финал чуть стабильнее). Размерность 32 избыточна.</li>
+</ul>
+<p><b>Вывод группы:</b> геометрия на рёбрах систематически помогает; оптимум — компактное обучаемое разложение (×8). Это самостоятельный, «физичный» источник прироста.</p>
+
+<div class="grp">3. Мастер-вершина: иерархический канал «событие ↔ хит»</div>
+<p>Идея: добавить на событие один агрегирующий узел (мастер), связанный звездой со всеми хитами, — быстрый глобальный канал без квадратичных рёбер. Эволюция инициализации и роли мастера:</p>
+<ul>
+<li><b>Мастер = среднее</b> (master_vertex): инициализация средним по хитам, звезда на слоях 1–3, на FC отброшен. Лучшее P@R0.95 <b class="good">0.9431</b>, финал 0.9385 — самый стабильный простой прирост к бейзлайну (+0.005).</li>
+<li><b>Мастер + 12-D геометрия рёбер</b> (master_edge12): мастер сохранён и на FC, рёбра несут расширенную 12-мерную геометрию. Лучшее <b>0.9430</b> — порядок как у мастер-only; геометрия не дала отдельного скачка поверх мастера в этом прогоне.</li>
+<li><b>Attention-мастер, FC по хитам</b> (master_attn): мастер = обучаемый [CLS]-токен с softmax-вниманием по хитам вместо среднего; на FC отброшен. Лучшее <b>0.9423</b> — замена среднего на внимание сама по себе пика не подняла.</li>
+<li><b>Attention-мастер, FC + мастер</b> (attn_fc_master): тот же токен, но на слое 4 мастер НЕ отбрасывается (FC по хитам ∪ звезда). Лучшее <b class="good">0.9445</b>, <b>лучший финал серии 0.9419</b>. Сохранение мастера на финальном слое дало +0.0022 к пику и заметно более сильный финал.</li>
+</ul>
+<p><b>Вывод группы:</b> иерархический мастер — самый надёжный архитектурный приём; ключевым оказалось не отбрасывать мастер на финальном FC-слое. Лучшая по совокупности (пик + финал) модель всей серии — <b>attn_fc_master</b>.</p>
+
+<div class="grp">4. Комбинации и вариации топологии FC</div>
+<ul>
+<li><b>FC на слое 2</b> (fc2_master): attention-мастер на всех слоях, но полный граф перенесён на слой 2. Лучшее P@R0.95 <b class="bad">0.9413</b> против 0.9445 у attn_fc_master (FC на слое 4). Вывод: трём шагам локальной агрегации перед глобальным обменом нужно «дозреть» — ранний FC по сырым признакам хуже.</li>
+<li><b>Обучаемые рёбра + attention-мастер</b> (edge_learn8_master): прямая комбинация двух лучших идей (edge3_learn8 ⊕ attn_fc_master). Лучшее <b class="bad">0.9406</b> — <b>ниже обоих родителей</b> (0.9446 и 0.9445). Синергии нет: вероятные причины — рост сложности оптимизации без роста ёмкости задачи, нулевой геом. сигнал на рёбрах мастера (zeros × векторы = 0) и взаимное гашение регуляризирующих эффектов.</li>
+</ul>
+<p><b>Вывод группы:</b> ни перенос FC раньше, ни механическое сложение лучших приёмов не дали выигрыша — потолок текущего семейства около <b>P@R0.95 ≈ 0.944–0.945</b>, и достигается он двумя независимыми путями (обучаемые рёбра <i>или</i> attention-мастер с сохранением на FC).</p>
+
+<h2>Сводка для доклада</h2>
+<ul>
+<li><b>Главный скачок</b> — не тонкая настройка, а замена GATv2 на собственный MPNN с MLP-сообщениями (P@R0.9: 0.957 → 0.9705).</li>
+<li><b>Что работает:</b> (1) явная геометрия на рёбрах, особенно обучаемое разложение ×8; (2) иерархический мастер с сохранением на финальном FC-слое. Оба независимо упираются в ≈0.9445.</li>
+<li><b>Что не работает:</b> динамические косинусные рёбра (шум), ранний FC (слой 2), избыточная размерность рёбер (×32), и — важно — <b>наивная комбинация</b> двух лучших приёмов.</li>
+<li><b>Лучшая модель:</b> attn_fc_master — лучший баланс пика (0.9445) и финала (0.9419); edge3_learn8 даёт чуть более высокий пик (0.9446), но слабее финал.</li>
+</ul>
+
+</body></html>

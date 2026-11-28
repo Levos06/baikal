@@ -1,0 +1,109 @@
+--- база
++++ точка+tres
+@@ -1 +1,13 @@
+-"""Направление на признаках v2.3, обучение по кат-шардам (2026-10-28_input_v23).
++"""Направление + точка трека + Tres как вторая вспомогательная задача (заказ Льва 17.11.2026).
++Побитовая копия train_dir_tp_k3.py (прогон tp_tr_s0 = 1.083° / 0.935 м) с ОДНИМ содержательным
++добавлением: поголовная голова, предсказывающая время запаздывания хита t_res, и кусочная потеря
++к ней — линейная до tau, дальше логарифмическая, стык гладкий, «десятка перенормирована в
++единичку» (просьба Ивана Вячеславовича 13.11). Голова и потеря перенесены дословно из
++2026-11-16_tres_aux/train_dir_tres.py, где эта задача дала 0.05° на рецепте без головы точки.
++Голова Tres создаётся ПОСЛЕ головы sigma, последней из всех — тогда веса пути направления и
++головы точки тянутся из того же потока случайных чисел и в том же порядке, что у tp_tr_s0.
++Член Tres добавляется к потере ПОСЛЕ строки `logged = loss`, как и член sigma: тогда столбец
++T_Loss журнала остаётся сравнимым с tp_tr_s0, а градиент слагаемого всё равно идёт в ствол
++(в отличие от sigma, вход которой отсечён, — здесь отсечения нет, в этом и смысл задачи).
++Исходная шапка копии:
++Направление на признаках v2.3, обучение по кат-шардам (2026-10-28_input_v23).
+@@ -53 +65 @@
+-                 sig_block=False):
++                 sig_block=False, tres=False):
+@@ -61,0 +74,2 @@
++        self.tres_head = (nn.Sequential(nn.Linear(HIDDEN, 512), nn.GELU(), nn.Linear(512, 256),
++                                        nn.GELU(), nn.Linear(256, 1)) if tres else None)
+@@ -70 +84 @@
+-        outs, hit_outs, sig_outs = [], [], []
++        outs, hit_outs, sig_outs, tres_outs = [], [], [], []
+@@ -83,0 +98,4 @@
++            if self.tres_head is not None:
++                tres_outs.append(self.tres_head(h[:num_real]))
++        if self.tres_head is not None:
++            return outs, hit_outs or None, sig_outs or None, tres_outs
+@@ -130 +148 @@
+-        d.x, d.y, d.lab = d.x[k], d.y[k], d.lab[k]
++        d.x, d.y, d.lab, d.tres = d.x[k], d.y[k], d.lab[k], d.tres[k]
+@@ -132,0 +151,9 @@
++def tres_piecewise(err, tau):
++    """Кусочная ошибка Ивана Вячеславовича: линейная до tau, дальше логарифмическая, стык гладкий.
++    u = |err| / tau;  f(u) = u при u <= 1 и 1 + log(u) при u > 1.
++    Непрерывна в стыке (оба куска дают 1) и имеет непрерывную производную (слева 1, справа 1/u = 1).
++    Деление на tau — это и есть «десятку перенормировать в единичку»: при tau = 10 нс ошибка в 10 нс
++    даёт ровно 1. Проверки тождеств этой функции — 2026-11-16_tres_aux/NOTES.md.
++    """
++    u = err.abs() / tau
++    return torch.where(u <= 1.0, u, 1.0 + torch.log(u.clamp_min(1e-12)))
+@@ -230 +257 @@
+-def evaluate(model, loader, device, centered=False, nll=False, r0_table=None):
++def evaluate(model, loader, device, centered=False, nll=False, r0_table=None, tres_tau=10.0):
+@@ -233,0 +261 @@
++    tres_err, tres_err_sig, tres_loss = [], [], []
+@@ -238,0 +267,6 @@
++            tr_outs = res[3] if isinstance(res, tuple) and len(res) > 3 else None
++            if tr_outs is not None:
++                err = (tr_outs[-1][:, 0].double() - batch.tres.to(outs[-1].device).double()).abs()
++                tres_err.append(err.cpu().numpy())
++                tres_err_sig.append(err[batch.y == 1].cpu().numpy())
++                tres_loss.append(float(tres_piecewise(err, tres_tau).mean()))
+@@ -286,0 +321,4 @@
++        "tres_med": float(np.median(np.concatenate(tres_err))) if tres_err else float("nan"),
++        "tres_med_sig": (float(np.median(np.concatenate(tres_err_sig)))
++                         if tres_err_sig and len(np.concatenate(tres_err_sig)) else float("nan")),
++        "tres_loss": float(np.mean(tres_loss)) if tres_loss else float("nan"),
+@@ -325,0 +364,4 @@
++    ap.add_argument("--tres-weight", type=float, default=0.0,
++                    help="вес вспомогательной потери Tres по хитам (0 = выключена)")
++    ap.add_argument("--tres-tau", type=float, default=10.0,
++                    help="стык кусочной ошибки Tres в нс: до tau линейно, дальше логарифм")
+@@ -353 +395 @@
+-                          sig_block=a.sig_block).to(device)
++                          sig_block=a.sig_block, tres=a.tres_weight > 0).to(device)
+@@ -393 +435,6 @@
+-        assert not missing, f"остались незаполненные веса: {missing}"
++        assert all(k.startswith("tres_head.") for k in missing), \
++            f"не хватает не только головы Tres: {[k for k in missing if not k.startswith('tres_head.')]}"
++        for k in missing:
++            carried[k] = own[k]
++        if missing:
++            print(f"голова Tres новая, ключей {len(missing)}", flush=True)
+@@ -429,0 +477 @@
++                f"tres_w={a.tres_weight} tres_tau={a.tres_tau} "
+@@ -434 +482,2 @@
+-                " | Между_прямыми68_м | Трёхточка50_м | Скидка50_%\n")
++                " | Между_прямыми68_м | Трёхточка50_м | Скидка50_%"
++                " | Tres_медиана_нс | Tres_медиана_сигнал_нс | Tres_потеря\n")
+@@ -445,2 +494,4 @@
+-        if isinstance(res, tuple) and len(res) > 2:
+-            outs, hit_outs, sig_outs = res
++        if isinstance(res, tuple) and len(res) > 3:
++            outs, hit_outs, sig_outs, tres_outs = res
++        elif isinstance(res, tuple) and len(res) > 2:
++            (outs, hit_outs, sig_outs), tres_outs = res, None
+@@ -448 +499 @@
+-            (outs, hit_outs), sig_outs = res, None
++            (outs, hit_outs), sig_outs, tres_outs = res, None, None
+@@ -450 +501 @@
+-            outs, hit_outs, sig_outs = res, None, None
++            outs, hit_outs, sig_outs, tres_outs = res, None, None, None
+@@ -471,0 +523,4 @@
++        if tres_outs is not None:
++            tt = batch.tres.to(outs[-1].device).double()
++            loss = loss + a.tres_weight * torch.stack(
++                [tres_piecewise(o[:, 0].double() - tt, a.tres_tau).mean() for o in tres_outs]).mean()
+@@ -493 +548,2 @@
+-                         r0_table=(r0_table['val'] if r0_table is not None else None))
++                         r0_table=(r0_table['val'] if r0_table is not None else None),
++                         tres_tau=a.tres_tau)
+@@ -502 +558,2 @@
+-                    + f" | {v['disc50']:.2f}")
++                    + f" | {v['disc50']:.2f}"
++                    + f" | {v['tres_med']:.3f} | {v['tres_med_sig']:.3f} | {v['tres_loss']:.4f}")

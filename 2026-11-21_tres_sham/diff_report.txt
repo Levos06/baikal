@@ -1,0 +1,15 @@
+324a325,327
+>     ap.add_argument("--tres-sham", action="store_true",
+>                     help="бессмысленная цель: t_res переставляются внутри батча (значения настоящие, "
+>                          "привязка к хиту уничтожена) — контроль «помогает ли любая плотная задача»")
+375a379
+>     sham_gen = torch.Generator().manual_seed(a.seed if a.seed is not None else 0)
+402a407
+>                 f"tres_sham={a.tres_sham} "
+439a445,450
+>             if a.tres_sham:
+>                 # Бессмысленная цель: биективная перестановка t_res по всем хитам батча (48 событий),
+>                 # генератор с фиксированным зерном — перестановки воспроизводимы. Значения настоящие
+>                 # и распределение то же, но соответствие «хит → его t_res» уничтожено.
+>                 perm = torch.randperm(tt.numel(), generator=sham_gen)
+>                 tt = tt[perm.to(tt.device)]

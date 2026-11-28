@@ -1086,7 +1086,7 @@
     "description": "Replaces mean-of-features master init with a ViT-like CLS token and attention pooling over hits; rest matches MPNN_20260509_MASTER_VERTEX_K4. ATTN_DIM=128, batch 128.",
     "metrics": {
       "best": {
-        "val_loss": 0.020,
+        "val_loss": 0.02,
         "val_precision": 0.9511,
         "val_recall": 0.9388,
         "val_p_at_r095": 0.9423
@@ -1386,6 +1386,242 @@
     },
     "epochs": 2667,
     "path": "2026-06-29_mpnn_master_edge3_learn8_k4",
+    "input_features": 21,
+    "cheating_tres": false
+  },
+  {
+    "id": "MPNN_20260708_EDGE3_ATTN_K4",
+    "date": "2026-07-08",
+    "name": "General MPNN + edge3_learn8 + single-head attention aggregation (k=4, full 25.6M)",
+    "params": 3229154,
+    "architecture": "edge3_learn8 base (learnable 3x8 edge emb, 4 layers, FC last) with GATv2-style single-head attention aggregation replacing mean: alpha_ij = softmax_j(a^T LeakyReLU(W[h_i,h_j,e_ij])), agg = sum(alpha*message).",
+    "description": "Isolation test: does attention aggregation beat mean? Base edge3_learn8=0.9509. Attention helps (+0.0027).",
+    "metrics": {
+      "best": {
+        "val_loss": 0.019,
+        "val_precision": 0.9498,
+        "val_recall": 0.955,
+        "val_p_at_r095": 0.9536
+      },
+      "final": {
+        "val_loss": 0.0192,
+        "val_precision": 0.9438,
+        "val_recall": 0.9558,
+        "val_p_at_r095": 0.9485
+      }
+    },
+    "epochs": 2667,
+    "path": "2026-07-08_mpnn_edge3_learn8_attn_k4",
+    "input_features": 21,
+    "cheating_tres": false
+  },
+  {
+    "id": "MPNN_20260708_EDGE3_JK_K4",
+    "date": "2026-07-08",
+    "name": "General MPNN + edge3_learn8 + Jumping Knowledge concat-all-4 (k=4, full 25.6M)",
+    "params": 3514722,
+    "architecture": "edge3_learn8 base with vanilla JK: concat node states from all 4 layers -> head input 4*256=1024. Mean aggregation kept.",
+    "description": "Revive JK (dropped when moving from GCN/GATv2 to MPNN). Helps (+0.0039); best JK variant of the branch.",
+    "metrics": {
+      "best": {
+        "val_loss": 0.0173,
+        "val_precision": 0.9553,
+        "val_recall": 0.9492,
+        "val_p_at_r095": 0.9548
+      },
+      "final": {
+        "val_loss": 0.0191,
+        "val_precision": 0.9464,
+        "val_recall": 0.9541,
+        "val_p_at_r095": 0.9494
+      }
+    },
+    "epochs": 2667,
+    "path": "2026-07-08_mpnn_edge3_learn8_jk_k4",
+    "input_features": 21,
+    "cheating_tres": false
+  },
+  {
+    "id": "MPNN_20260709_EDGE3_ATTN_MH4_K4",
+    "date": "2026-07-09",
+    "name": "General MPNN + edge3_learn8 + multi-head (4) attention aggregation (k=4, full 25.6M)",
+    "params": 3336802,
+    "architecture": "edge3_learn8 base with 4-head attention aggregation: message split into 4 heads, per-head GATv2 scorer + per-head softmax over neighbors, concat heads. ATTN_HIDDEN=32/head.",
+    "description": "Multi-head beats single-head (0.9536) with best 0.9554 (+0.0045); peak came late (ep 2385). Best of the attention branch.",
+    "metrics": {
+      "best": {
+        "val_loss": 0.0172,
+        "val_precision": 0.9506,
+        "val_recall": 0.9548,
+        "val_p_at_r095": 0.9554
+      },
+      "final": {
+        "val_loss": 0.0196,
+        "val_precision": 0.9429,
+        "val_recall": 0.947,
+        "val_p_at_r095": 0.9391
+      }
+    },
+    "epochs": 2667,
+    "path": "2026-07-09_mpnn_edge3_learn8_attn_mh4_k4",
+    "input_features": 21,
+    "cheating_tres": false
+  },
+  {
+    "id": "MPNN_20260709_EDGE3_JK_PROJ96_K4",
+    "date": "2026-07-09",
+    "name": "General MPNN + edge3_learn8 + JK with per-layer dim reduction 256->96 (k=4, full 25.6M)",
+    "params": 3285730,
+    "architecture": "edge3_learn8 base with JK where each layer is projected 256->96 before concat (head input 4*96=384). Lighter than vanilla JK.",
+    "description": "Dim-reduced JK helps over base (+0.0017) but underperforms vanilla JK (0.9548): compression 256->96 costs capacity.",
+    "metrics": {
+      "best": {
+        "val_loss": 0.0191,
+        "val_precision": 0.9551,
+        "val_recall": 0.9474,
+        "val_p_at_r095": 0.9526
+      },
+      "final": {
+        "val_loss": 0.0201,
+        "val_precision": 0.9452,
+        "val_recall": 0.9428,
+        "val_p_at_r095": 0.9382
+      }
+    },
+    "epochs": 2667,
+    "path": "2026-07-09_mpnn_edge3_learn8_jk_proj96_k4",
+    "input_features": 21,
+    "cheating_tres": false
+  },
+  {
+    "id": "MPNN_20260710_EDGE3_MHATTN_JK_K4",
+    "date": "2026-07-10",
+    "name": "General MPNN + edge3_learn8 + multi-head attention + vanilla JK (combine) (k=4, full 25.6M)",
+    "params": 3730018,
+    "architecture": "Cross of the two branch winners: 4-head attention aggregation AND JK concat-all-4 layers, on edge3_learn8.",
+    "description": "No synergy: 0.9548 = exactly vanilla JK level, slightly below multi-head attention alone (0.9554). Attention and JK do NOT stack; both hit the same ~0.955 ceiling. Second no-synergy cross in the series (cf. edge_learn8_master).",
+    "metrics": {
+      "best": {
+        "val_loss": 0.0184,
+        "val_precision": 0.9504,
+        "val_recall": 0.9554,
+        "val_p_at_r095": 0.9548
+      },
+      "final": {
+        "val_loss": 0.0188,
+        "val_precision": 0.9431,
+        "val_recall": 0.9517,
+        "val_p_at_r095": 0.9441
+      }
+    },
+    "epochs": 2667,
+    "path": "2026-07-10_mpnn_edge3_learn8_mhattn_jk_k4",
+    "input_features": 21,
+    "cheating_tres": false
+  },
+  {
+    "id": "MPNN_20260711_MASTER_EDGE12_MHATTN_K4",
+    "date": "2026-07-11",
+    "name": "master_edge12 + multi-head (4) attention aggregation (k=4, full 25.6M)",
+    "params": 3305986,
+    "architecture": "Leader master_edge12 (mean master vertex on all 4 layers, star+FC last, 12-D geom edges) with mean aggregation replaced by 4-head attention: per-head GATv2 scorer + per-head softmax over neighbors, concat heads. Master vertex now attention-weights its hits instead of averaging.",
+    "description": "Port the best trick (multi-head attention) onto the series leader (master_edge12=0.9558). Result 0.9550, -0.0008 vs mean leader (noise): attention does NOT beat even the strongest base. Confirms the ~0.955 architectural ceiling.",
+    "metrics": {
+      "best": {
+        "val_loss": 0.0176,
+        "val_precision": 0.9479,
+        "val_recall": 0.9571,
+        "val_p_at_r095": 0.955
+      },
+      "final": {
+        "val_loss": 0.0193,
+        "val_precision": 0.9391,
+        "val_recall": 0.9462,
+        "val_p_at_r095": 0.9338
+      }
+    },
+    "epochs": 2667,
+    "path": "2026-07-11_mpnn_master_edge12_mhattn_k4",
+    "input_features": 21,
+    "cheating_tres": false
+  },
+  {
+    "id": 68,
+    "name": "Looped MPNN L2xN3 (петля: 2 слоя, 3 прохода, k=4)",
+    "params": 1863938,
+    "architecture": "MPNN edge12 + мастер-вершина, ядро 2 слоя с общими весами, 3 прохода, голова после каждого прохода",
+    "description": "Первый заход новой главы: даёт ли зацикливание выигрыш само по себе. Задача сигнал/шум. Потеря после каждой итерации.",
+    "metrics": {
+      "best": {
+        "val_p_at_r095": 0.9463,
+        "cutoff": "1947 эпох = один полный проход"
+      },
+      "best_2667": {
+        "val_p_at_r095": 0.9474
+      },
+      "per_pass": {
+        "1": 0.8944,
+        "2": 0.932,
+        "3": 0.9378
+      }
+    },
+    "epochs": 2667,
+    "path": "2026-09-22_mpnn_loop_k4/train_loop_L2_N3.log",
+    "date": "2026-09-23",
+    "input_features": 21,
+    "cheating_tres": false
+  },
+  {
+    "id": 69,
+    "name": "Контроль A: последовательная L2xN1 (равные параметры с петлёй)",
+    "params": 1863938,
+    "architecture": "то же ядро, 2 слоя, один проход",
+    "description": "Контроль на равное число параметров. Показывает, что даёт само зацикливание при той же ёмкости.",
+    "metrics": {
+      "best": {
+        "val_p_at_r095": 0.9176,
+        "cutoff": "1947 эпох"
+      }
+    },
+    "epochs": 2667,
+    "path": "2026-09-22_mpnn_loop_k4/train_ctrlA_L2_N1.log",
+    "date": "2026-09-23",
+    "input_features": 21,
+    "cheating_tres": false
+  },
+  {
+    "id": 70,
+    "name": "Контроль B: последовательная L6xN1 (равная эффективная глубина)",
+    "params": 5052674,
+    "architecture": "то же ядро, 6 слоёв с разными весами, один проход",
+    "description": "Контроль на равную эффективную глубину (2 слоя x 3 прохода = 6). Втрое больше параметров, чем у петли.",
+    "metrics": {
+      "best": {
+        "val_p_at_r095": 0.9441,
+        "cutoff": "1947 эпох"
+      }
+    },
+    "epochs": 2667,
+    "path": "2026-09-22_mpnn_loop_k4/train_ctrlB_L6_N1.log",
+    "date": "2026-09-23",
+    "input_features": 21,
+    "cheating_tres": false
+  },
+  {
+    "id": 71,
+    "name": "Контроль B': последовательная L4xN1 (нынешняя глубина серии)",
+    "params": 3458306,
+    "architecture": "то же ядро, 4 слоя с разными весами, один проход",
+    "description": "Воспроизводит глубину нынешних моделей серии (master_edge12 и др. имеют 4 слоя message passing).",
+    "metrics": {
+      "best": {
+        "val_p_at_r095": 0.9367,
+        "cutoff": "1947 эпох"
+      }
+    },
+    "epochs": 2667,
+    "path": "2026-09-22_mpnn_loop_k4/train_L4_N1.log",
+    "date": "2026-09-24",
     "input_features": 21,
     "cheating_tres": false
   }

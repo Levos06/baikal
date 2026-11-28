@@ -1,0 +1,207 @@
+
+  <div class="card wide">
+    <h2>Все прогоны главы: что проверялось и что получилось</h2>
+    <div class="sub">28 прогонов с 22 сентября · метрика — P@R0.95 на валидации, лучшее до 1947-й эпохи · строки сгруппированы по классу архитектуры, внутри класса — по убыванию метрики</div>
+    <table class="runs">
+      <thead><tr><th>класс</th><th>архитектура</th><th>параметров</th><th>цена L×N</th><th>что проверялось</th><th>P@R0.95</th></tr></thead>
+      <tbody>
+<tr>
+      <td><span class="chip" style="background:#43593B"></span>полносвязный в цикле</td>
+      <td class="arch">2×3 + FC в цикле<span class="note">зерно 1</span></td>
+      <td class="num">1 863 938</td>
+      <td class="num">6</td>
+      <td class="desc">Повтор базы с полносвязным  зерно 1.</td>
+      <td class="met">0.9638</td></tr>
+<tr>
+      <td><span class="chip" style="background:#43593B"></span>полносвязный в цикле</td>
+      <td class="arch">3×3 + FC в цикле</td>
+      <td class="num">2 661 122</td>
+      <td class="num">9</td>
+      <td class="desc">Полносвязный в цикле на L3×N3 — второй кандидат в базовую архитектуру.</td>
+      <td class="met">0.9636</td></tr>
+<tr>
+      <td><span class="chip" style="background:#43593B"></span>полносвязный в цикле</td>
+      <td class="arch">2×3 + FC в цикле<span class="note">зерно 2</span></td>
+      <td class="num">1 863 938</td>
+      <td class="num">6</td>
+      <td class="desc">Повтор базы с полносвязным  зерно 2.</td>
+      <td class="met">0.9635</td></tr>
+<tr>
+      <td><span class="chip" style="background:#43593B"></span>полносвязный в цикле</td>
+      <td class="arch">2×3 + FC в цикле</td>
+      <td class="num">1 863 938</td>
+      <td class="num">6</td>
+      <td class="desc">Полносвязный слой последним в цикле  на базовой конфигурации. Главный прогон главы.</td>
+      <td class="met">0.9617</td></tr>
+<tr>
+      <td><span class="chip" style="background:#43593B"></span>полносвязный в цикле</td>
+      <td class="arch">3×3 + FC в цикле<span class="note">зерно 1</span></td>
+      <td class="num">2 661 122</td>
+      <td class="num">9</td>
+      <td class="desc">Повтор второго кандидата  зерно 1.</td>
+      <td class="met">0.9617</td></tr>
+<tr>
+      <td><span class="chip" style="background:#43593B"></span>полносвязный в цикле</td>
+      <td class="arch">3×3 + FC в цикле<span class="note">зерно 2</span></td>
+      <td class="num">2 661 122</td>
+      <td class="num">9</td>
+      <td class="desc">Повтор второго кандидата  зерно 2.</td>
+      <td class="met">0.9617</td></tr>
+<tr>
+      <td><span class="chip" style="background:#43593B"></span>полносвязный в цикле</td>
+      <td class="arch">3×2 + FC в цикле</td>
+      <td class="num">2 661 122</td>
+      <td class="num">6</td>
+      <td class="desc">Полносвязный в цикле на L3×N2 — одна из трёх конфигураций  которые просил Харук.</td>
+      <td class="met">0.9592</td></tr>
+<tr>
+      <td><span class="chip" style="background:#D4A017"></span>без петли  свои веса</td>
+      <td class="arch">6 слоёв  FC каждый 2-й</td>
+      <td class="num">5 052 674</td>
+      <td class="num">6</td>
+      <td class="desc">Контроль Харука: та же последовательность T FC T FC T FC  но веса у слоёв свои.</td>
+      <td class="met">0.9594</td></tr>
+<tr>
+      <td><span class="chip" style="background:#77835A"></span>полносвязный после петли</td>
+      <td class="arch">3×3 + FC после</td>
+      <td class="num">3 458 306</td>
+      <td class="num">9</td>
+      <td class="desc">Второй способ: один лишний полносвязный слой после всей петли  а не внутри.</td>
+      <td class="met">0.9569</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">4×6</td>
+      <td class="num">3 458 306</td>
+      <td class="num">24</td>
+      <td class="desc">Самый дорогой угол сетки: 24 применения слоя.</td>
+      <td class="met">0.9536</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">4×3</td>
+      <td class="num">3 458 306</td>
+      <td class="num">12</td>
+      <td class="desc">Четыре слоя  три прохода — лучшая точка сетки до появления полносвязного.</td>
+      <td class="met">0.9521</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">2×6<span class="note">потеря по 3 проходам</span></td>
+      <td class="num">1 863 938</td>
+      <td class="num">12</td>
+      <td class="desc">Приём Харука: потеря не по всем проходам  а по трём случайным из шести.</td>
+      <td class="met">0.9507</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">3×6</td>
+      <td class="num">2 661 122</td>
+      <td class="num">18</td>
+      <td class="desc">Строка L=3: шесть проходов.</td>
+      <td class="met">0.9495</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">2×6</td>
+      <td class="num">1 863 938</td>
+      <td class="num">12</td>
+      <td class="desc">Шесть проходов двухслойного ядра — ищем  где насыщается выигрыш от проходов.</td>
+      <td class="met">0.9494</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">3×3</td>
+      <td class="num">2 661 122</td>
+      <td class="num">9</td>
+      <td class="desc">Строка L=3: три прохода.</td>
+      <td class="met">0.9493</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">6×3</td>
+      <td class="num">5 052 674</td>
+      <td class="num">18</td>
+      <td class="desc">Единственная клетка  где добавление слоёв ухудшило результат.</td>
+      <td class="met">0.9480</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">2×3<span class="note">зерно 1</span></td>
+      <td class="num">1 863 938</td>
+      <td class="num">6</td>
+      <td class="desc">Повтор петли с зерном 1 — замер разброса.</td>
+      <td class="met">0.9476</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">2×3<span class="note">зерно 2</span></td>
+      <td class="num">1 863 938</td>
+      <td class="num">6</td>
+      <td class="desc">Повтор петли с зерном 2 — замер разброса.</td>
+      <td class="met">0.9467</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">6×1<span class="note">зерно 1</span></td>
+      <td class="num">5 052 674</td>
+      <td class="num">6</td>
+      <td class="desc">Повтор контроля глубины с зерном 1.</td>
+      <td class="met">0.9463</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">2×3</td>
+      <td class="num">1 863 938</td>
+      <td class="num">6</td>
+      <td class="desc">Первая петля главы. Два слоя  прогнанные трижды  веса общие.</td>
+      <td class="met">0.9463</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">3×2</td>
+      <td class="num">2 661 122</td>
+      <td class="num">6</td>
+      <td class="desc">Строка L=3: два прохода. Нужна как база для той же конфигурации с полносвязным.</td>
+      <td class="met">0.9454</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">6×1<span class="note">зерно 2</span></td>
+      <td class="num">5 052 674</td>
+      <td class="num">6</td>
+      <td class="desc">Повтор контроля глубины с зерном 2.</td>
+      <td class="met">0.9453</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">6×1</td>
+      <td class="num">5 052 674</td>
+      <td class="num">6</td>
+      <td class="desc">Контроль: равная эффективная глубина. Шесть слоёв со своими весами.</td>
+      <td class="met">0.9441</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">4×1</td>
+      <td class="num">3 458 306</td>
+      <td class="num">4</td>
+      <td class="desc">Нынешняя глубина серии без петли — точка привязки к прежним работам.</td>
+      <td class="met">0.9367</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">3×1</td>
+      <td class="num">2 661 122</td>
+      <td class="num">3</td>
+      <td class="desc">Строка L=3: один проход. Заполнение сетки по слоям.</td>
+      <td class="met">0.9334</td></tr>
+<tr>
+      <td><span class="chip" style="background:#ACAD79"></span>без полносвязного</td>
+      <td class="arch">2×1</td>
+      <td class="num">1 863 938</td>
+      <td class="num">2</td>
+      <td class="desc">Контроль: равные параметры с петлёй. Два слоя  один проход — нижняя точка отсчёта.</td>
+      <td class="met">0.9176</td></tr>
+<tr>
+      <td><span class="chip" style="background:#D4A017"></span>обратная связь</td>
+      <td class="arch">2×3 + FC в цикле<span class="note">связь жёсткая</span></td>
+      <td class="num">1 864 194</td>
+      <td class="num">6</td>
+      <td class="desc">Жёсткая обратная связь: каждый проход начинается заново от признаков плюс мнение.</td>
+      <td class="met"><span class='run'>идёт  750 эп · 0.9460</span></td></tr>
+<tr>
+      <td><span class="chip" style="background:#D4A017"></span>обратная связь</td>
+      <td class="arch">2×3 + FC в цикле<span class="note">связь мягкая</span></td>
+      <td class="num">1 864 194</td>
+      <td class="num">6</td>
+      <td class="desc">Мягкая обратная связь: мнение сети домешивается в состояние обучаемым вектором.</td>
+      <td class="met"><span class='run'>идёт  566 эп · 0.9526</span></td></tr>
+      </tbody>
+    </table>
+    <div class="src">ОДИН ПРОТОКОЛ НА ВСЕХ · BATCH 48 · ВИРТУАЛЬНАЯ ЭПОХА 9600 СОБЫТИЙ</div>
+  </div>

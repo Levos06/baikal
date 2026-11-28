@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Baikal-GVD · петлевые архитектуры · 26 прогонов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F0EFEB;--ink:#58402E;--muted:rgba(88,64,46,.60);--faint:rgba(88,64,46,.32);--grid:rgba(88,64,46,.16)}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--ink);padding:40px;-webkit-font-smoothing:antialiased}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:1100px;margin:0 auto}
+  .card{background:var(--bg);border-radius:24px;padding:28px 28px 20px}
+  .card.wide{grid-column:1/-1}
+  h2{font-weight:700;font-size:16.5px;letter-spacing:-.02em;margin-bottom:3px}
+  .sub{font-size:11.5px;color:var(--muted);margin-bottom:14px}
+  .src{font-size:9.5px;color:var(--faint);margin-top:10px;letter-spacing:.08em;font-weight:500}
+  svg{width:100%;max-height:340px;display:block;margin:0 auto}
+  svg text{font-family:'Inter',sans-serif}
+  .pop{transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.2,.7,.3,1.3) both}
+  @keyframes pop{from{transform:scale(0)}to{transform:none}}
+  .fade{animation:fade .9s ease both}
+  @keyframes fade{from{opacity:0}}
+  .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s cubic-bezier(.4,0,.2,1) both}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @media (prefers-reduced-motion:reduce){.pop,.fade,.draw{animation:none!important;stroke-dashoffset:0!important;opacity:1!important;transform:none!important}}
+
+  table.runs{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;table-layout:fixed}
+  table.runs col.c1{width:14%}table.runs col.c2{width:26%}table.runs col.c3{width:11%}
+  table.runs col.c4{width:7%}table.runs col.c5{width:29%}table.runs col.c6{width:13%}
+  table.runs th{text-align:left;font-weight:700;font-size:10.5px;letter-spacing:.05em;line-height:1.3;
+    text-transform:uppercase;color:rgba(88,64,46,.45);padding:0 10px 8px 0;
+    border-bottom:1px solid rgba(88,64,46,.16)}
+  table.runs td{padding:9px 12px 9px 0;border-bottom:1px solid rgba(88,64,46,.08);vertical-align:top}
+  table.runs tr:hover td{background:rgba(88,64,46,.035)}
+  .chip{display:inline-block;width:8px;height:8px;border-radius:99px;margin-right:7px;vertical-align:1px}
+  td.arch{font-weight:700;line-height:1.45}
+  table.runs td:first-child{font-size:11.5px;color:rgba(88,64,46,.62);line-height:1.35}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;color:rgba(88,64,46,.60);white-space:nowrap}
+  td.met{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;font-size:14.5px;white-space:nowrap}
+  td.desc{color:rgba(88,64,46,.72);line-height:1.5}
+  .note{display:block;font-weight:500;font-size:11.5px;color:rgba(88,64,46,.45);margin-top:2px}
+  .pm{font-weight:500;font-size:11.5px;color:rgba(88,64,46,.45)}
+  .new{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;color:#D4A017;border:1px solid rgba(212,160,23,.45);
+    border-radius:99px;padding:1px 6px;margin-left:7px;vertical-align:1px}
+  tr.twin td{background:rgba(119,131,90,.09)}
+  tr.twin td:first-child{box-shadow:inset 3px 0 0 #77835A;padding-left:11px}
+  .run{font-weight:600;font-size:12px;color:#D4A017}
+  td.desc{word-break:normal;overflow-wrap:anywhere}
+  @media (max-width:900px){table.runs{font-size:11.5px}}
+  .pagehead{max-width:1100px;margin:0 auto 26px;padding:0 4px}
+  .pagehead h1{font-size:22px;letter-spacing:-.02em;font-weight:800}
+  .pagehead p{font-size:12px;color:rgba(88,64,46,.60);margin-top:5px;line-height:1.7;max-width:760px}
+</style>
+</head>
+<body>
+<div class="pagehead">
+  <h1>Петлевые архитектуры для разделения сигнал/шум</h1>
+  <p>Baikal-GVD · 26 прогонов с 22 сентября по 7 октября 2026 · метрика везде одна: точность при полноте 0.95,
+  лучшее значение до 1947-й эпохи — это ровно один полный проход по обучающей выборке из 18.7 млн событий.
+  Один прогон входит в несколько разрезов.</p>
+</div>
+<div class="grid2">
+
+  <div class="card wide">
+    <h2>Проходы и глубина покупают одно и то же — и оба упираются в потолок</h2>
+    <div class="sub">Сетка без полносвязного слоя · строка — число слоёв в ядре, столбец — сколько раз ядро прогоняется · 12 конфигураций, 16 прогонов</div>
+    <svg id="arcmatrix" viewBox="0 0 820 332"></svg>
+    <div class="src">ARC MATRIX · P@R0.95 ДО 1947-Й ЭПОХИ · СРЕДНЕЕ ПО ЗЁРНАМ ГДЕ ОНИ ЕСТЬ</div>
+  </div>
+
+  <div class="card">
+    <h2>Полносвязный слой даёт больше, чем любая перестройка петли</h2>
+    <div class="sub">Одна и та же конфигурация без полносвязного слоя и с ним · прибавка 0.013–0.016 против 0.0015 за удвоение цены внутри сетки</div>
+    <svg id="dumbbell" viewBox="0 0 400 318"></svg>
+    <div class="src">DUMBBELL QUEUE · ТЕ ЖЕ ДАННЫЕ, ТОТ ЖЕ ПРОТОКОЛ · 8 ПРОГОНОВ</div>
+  </div>
+
+  <div class="card">
+    <h2>Разброс по зёрнам — 0.002: всё, что меньше, считать равным</h2>
+    <div class="sub">Повторы одной конфигурации с разным зерном · два лидера различаются на 0.0007 при размахе 0.002 — неразличимы</div>
+    <svg id="seeds" viewBox="0 0 400 318"></svg>
+    <div class="src">RUNG BARS · 12 ПРОГОНОВ · ПО ТРИ ЗЕРНА У ОБОИХ ЛИДЕРОВ</div>
+  </div>
+
+  <div class="card wide">
+    <h2>Граница Парето: полносвязный слой выносит дешёвые конфигурации выше всей сетки</h2>
+    <div class="sub">Цена прохода против качества · цвет — класс архитектуры, размер круга — число параметров · линия соединяет точки, которые никто не превосходит одновременно по цене и качеству</div>
+    <svg id="pareto" viewBox="0 0 820 330"></svg>
+    <div class="src">PLUMB SCATTER · 17 ЗАВЕРШЁННЫХ КОНФИГУРАЦИЙ · ШКАЛА ЦЕНЫ ЛОГАРИФМИЧЕСКАЯ</div>
+  </div>
+
+
+  <div class="card wide">
+    <h2>Все конфигурации главы: что проверялось и что получилось</h2>
+    <div class="sub">28 прогонов, схлопнутых в 20 конфигураций · повторы с разными зёрнами сведены в одну строку: среднее ± половина размаха · метрика P@R0.95, лучшее до 1947-й эпохи · «новое» — добежало после встречи 28 сентября</div>
+    <table class="runs">
+      <colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"></colgroup>
+      <thead><tr><th>класс</th><th>архитектура</th><th>пара&shy;метров</th><th>цена<br>L×N</th><th>что проверялось</th><th>P@R0.95</th></tr></thead>
+      <tbody>
+<tr><td><span class="chip" style="background:#43593B"></span>FC в цикле</td><td class="arch">2×3 + FC в цикле<span class="new" title="добежал после встречи 28 сентября">новое</span><span class="note">3 зерна</span></td><td class="num">1 863 938</td><td class="num">6</td><td class="desc">Полносвязный слой последним в цикле на базовой конфигурации. Главный прогон главы.</td><td class="met">0.9630<span class='pm'> ± 0.0010</span></td></tr>
+<tr><td><span class="chip" style="background:#43593B"></span>FC в цикле</td><td class="arch">3×2 + FC в цикле<span class="new" title="добежал после встречи 28 сентября">новое</span></td><td class="num">2 661 122</td><td class="num">6</td><td class="desc">Одна из трёх конфигураций, которые просил проверить Иван Вячеславович.</td><td class="met">0.9592</td></tr>
+<tr><td><span class="chip" style="background:#43593B"></span>FC в цикле</td><td class="arch">3×3 + FC в цикле<span class="new" title="добежал после встречи 28 сентября">новое</span><span class="note">3 зерна</span></td><td class="num">2 661 122</td><td class="num">9</td><td class="desc">Второй кандидат в базовую архитектуру.</td><td class="met">0.9623<span class='pm'> ± 0.0010</span></td></tr>
+<tr class="twin"><td><span class="chip" style="background:#77835A"></span>FC после петли</td><td class="arch">3×3 + FC после петли<span class="new" title="добежал после встречи 28 сентября">новое</span></td><td class="num">3 458 306</td><td class="num">9</td><td class="desc">Другой способ: лишний полносвязный слой ПОСЛЕ всей петли, а не внутри неё. Прямое сравнение с строкой выше.</td><td class="met">0.9569</td></tr>
+<tr><td><span class="chip" style="background:#D4A017"></span>без петли</td><td class="arch">6 слоёв, FC каждый 2-й<span class="new" title="добежал после встречи 28 сентября">новое</span></td><td class="num">5 052 674</td><td class="num">6</td><td class="desc">Контроль Ивана Вячеславовича: та же последовательность T, FC, T, FC, T, FC, но веса у каждого слоя свои. Отвечает на вопрос, что важнее — петли или число полносвязных слоёв.</td><td class="met">0.9594</td></tr>
+<tr><td><span class="chip" style="background:#ACAD79"></span>без FC</td><td class="arch">2×1</td><td class="num">1 863 938</td><td class="num">2</td><td class="desc">Контроль: равные параметры с петлёй. Нижняя точка отсчёта.</td><td class="met">0.9176</td></tr>
+<tr><td><span class="chip" style="background:#ACAD79"></span>без FC</td><td class="arch">2×3<span class="note">3 зерна</span></td><td class="num">1 863 938</td><td class="num">6</td><td class="desc">Первая петля главы: два слоя, прогнанные трижды, веса общие.</td><td class="met">0.9469<span class='pm'> ± 0.0006</span></td></tr>
+<tr><td><span class="chip" style="background:#ACAD79"></span>без FC</td><td class="arch">2×6</td><td class="num">1 863 938</td><td class="num">12</td><td class="desc">Шесть проходов двухслойного ядра — где насыщается выигрыш от проходов.</td><td class="met">0.9494</td></tr>
+<tr><td><span class="chip" style="background:#ACAD79"></span>без FC</td><td class="arch">2×6, потеря по 3</td><td class="num">1 863 938</td><td class="num">12</td><td class="desc">Приём Ивана Вячеславовича: потеря по трём случайным проходам из шести.</td><td class="met">0.9507</td></tr>
+<tr><td><span class="chip" style="background:#ACAD79"></span>без FC</td><td class="arch">3×1</td><td class="num">2 661 122</td><td class="num">3</td><td class="desc">Заполнение сетки по слоям: L=3, один проход.</td><td class="met">0.9334</td></tr>
+<tr><td><span class="chip" style="background:#ACAD79"></span>без FC</td><td class="arch">3×2<span class="new" title="добежал после встречи 28 сентября">новое</span></td><td class="num">2 661 122</td><td class="num">6</td><td class="desc">База для той же конфигурации с полносвязным слоем.</td><td class="met">0.9454</td></tr>
+<tr><td><span class="chip" style="background:#ACAD79"></span>без FC</td><td class="arch">3×3</td><td class="num">2 661 122</td><td class="num">9</td><td class="desc">Заполнение сетки: L=3, три прохода.</td><td class="met">0.9493</td></tr>
+<tr><td><span class="chip" style="background:#ACAD79"></span>без FC</td><td class="arch">3×6<span class="new" title="добежал после встречи 28 сентября">новое</span></td><td class="num">2 661 122</td><td class="num">18</td><td class="desc">Заполнение сетки: L=3, шесть проходов.</td><td class="met">0.9495</td></tr>
+<tr><td><span class="chip" style="background:#ACAD79"></span>без FC</td><td class="arch">4×1</td><td class="num">3 458 306</td><td class="num">4</td><td class="desc">Нынешняя глубина серии без петли — привязка к прежним работам.</td><td class="met">0.9367</td></tr>
+<tr><td><span class="chip" style="background:#ACAD79"></span>без FC</td><td class="arch">4×3</td><td class="num">3 458 306</td><td class="num">12</td><td class="desc">Лучшая точка сетки до появления полносвязного слоя.</td><td class="met">0.9521</td></tr>
+<tr><td><span class="chip" style="background:#ACAD79"></span>без FC</td><td class="arch">4×6</td><td class="num">3 458 306</td><td class="num">24</td><td class="desc">Самый дорогой угол сетки: 24 применения слоя.</td><td class="met">0.9536</td></tr>
+<tr><td><span class="chip" style="background:#ACAD79"></span>без FC</td><td class="arch">6×1<span class="note">3 зерна</span></td><td class="num">5 052 674</td><td class="num">6</td><td class="desc">Контроль: равная эффективная глубина, шесть слоёв со своими весами.</td><td class="met">0.9452<span class='pm'> ± 0.0011</span></td></tr>
+<tr><td><span class="chip" style="background:#ACAD79"></span>без FC</td><td class="arch">6×3</td><td class="num">5 052 674</td><td class="num">18</td><td class="desc">Единственная клетка, где добавление слоёв ухудшило результат.</td><td class="met">0.9480</td></tr>
+<tr><td><span class="chip" style="background:#D4A017"></span>обратная связь</td><td class="arch">2×3 + FC в цикле, связь жёсткая<span class="new" title="добежал после встречи 28 сентября">новое</span></td><td class="num">1 864 194</td><td class="num">6</td><td class="desc">Жёсткая обратная связь: каждый проход начинается заново от признаков плюс мнение.</td><td class="met"><span class='run'>идёт · 792 эп</span></td></tr>
+<tr><td><span class="chip" style="background:#D4A017"></span>обратная связь</td><td class="arch">2×3 + FC в цикле, связь мягкая<span class="new" title="добежал после встречи 28 сентября">новое</span></td><td class="num">1 864 194</td><td class="num">6</td><td class="desc">Мягкая обратная связь: мнение сети домешивается в состояние обучаемым вектором.</td><td class="met"><span class='run'>идёт · 597 эп</span></td></tr>
+      </tbody>
+    </table>
+    <div class="src">ОДИН ПРОТОКОЛ НА ВСЕХ ПРОГОНАХ ГЛАВЫ · BATCH 48 · ВИРТУАЛЬНАЯ ЭПОХА = 200 ШАГОВ = 9600 СОБЫТИЙ</div>
+  </div>
+</div>
+<script>
+
+
+const NS='http://www.w3.org/2000/svg';
+const INK='#1C1C1A',PAPER='#F0EFEB',MUTED='#8F8E88',FAINT='#C6C5BF',GRID='#DEDDD6';
+const PALM={BG:'#F0EFEB',TXT:'#58402E',MUT:'rgba(88,64,46,.60)',LAB:'rgba(88,64,46,.72)',
+  FAINT:'rgba(88,64,46,.32)',FLOOR:'rgba(88,64,46,.24)',QUIET:'rgba(88,64,46,.15)',
+  TRACK:'rgba(88,64,46,.12)',GRID:'rgba(88,64,46,.16)',DATA:'#43593B',HERO:'#D4A017',
+  FAINTDATA:'#ACAD79',BEAD:'#77835A',HALO:'rgba(240,239,235,.92)',
+  RAMP:['#F2D17E','#ACAD79','#929960','#77835A','#43593B']};
+const el=(p,t,a)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);p.appendChild(n);return n};
+const txt=(p,a,s)=>{const n=el(p,'text',a);n.textContent=s;return n};
+const tip=(n,s)=>{const t=document.createElementNS(NS,'title');t.textContent=s;n.appendChild(t)};
+const rnd=(i,k)=>Math.abs(((i*73856093)^(k*19349663))%1000)/1000;
+const obsReveal=(id,fn)=>{
+  const n=document.getElementById(id);
+  const go=()=>{n.innerHTML='';fn(n)};
+  const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){go();io.disconnect()}},{threshold:.3});
+  io.observe(n); n.style.cursor='pointer'; n.addEventListener('click',go);
+};
+// ════ 3 · arc bubble matrix ════  (сетка L×N без полносвязного слоя)
+(()=>{
+const L=[2,3,4,6], N=[1,2,3,6];
+// null = конфигурация не считалась
+const V=[[0.9176,null,0.9469,0.9494],
+         [0.9334,0.9454,0.9493,0.9495],
+         [0.9367,null,0.9521,0.9536],
+         [0.9452,null,0.9480,null]];
+const FLOOR=0.9100;
+obsReveal('arcmatrix',s=>{
+  const rowY=i=>86+i*62, colX=j=>250+j*160, dy=j=>-18*Math.sin(Math.PI*j/3);
+  L.forEach((l,i)=>{
+    const d='M'+N.map((_,j)=>`${colX(j)} ${rowY(i)+dy(j)}`).join(' L ');
+    el(s,'path',{d,fill:'none',stroke:PALM.TRACK,'stroke-width':1,pathLength:1,
+      class:'draw',style:`animation-delay:${i*.08}s`});
+    txt(s,{x:196,y:rowY(i)+3,'font-size':10.5,'font-weight':700,fill:PALM.LAB,'text-anchor':'end',
+      class:'fade',style:`animation-delay:${i*.08}s`},l+' слоя');
+    N.forEach((n,j)=>{
+      const x=colX(j),y=rowY(i)+dy(j),vv=V[i][j];
+      if(vv===null){
+        el(s,'circle',{cx:x,cy:y,r:1.4,fill:PALM.QUIET,
+          class:'pop',style:`animation-delay:${.2+i*.08+j*.04}s`});
+        txt(s,{x,y:y+16,'font-size':7,'font-weight':600,fill:PALM.FAINT,'text-anchor':'middle',
+          class:'fade',style:'animation-delay:.9s'},'не считали');
+        return;
+      }
+      const d=(vv-FLOOR)*1000;
+      const fill=vv>=0.950?INK:vv>=0.945?PALM.LAB:PALM.FAINTDATA;
+      const dot=el(s,'circle',{cx:x,cy:y,r:Math.sqrt(d)*2.7,fill,
+        class:'pop',style:`animation-delay:${.2+i*.08+j*.04}s`});
+      tip(dot,`${l} слоя × ${n} проход(а) — P@R0.95 = ${vv.toFixed(4)}`);
+      txt(s,{x,y:y-Math.sqrt(d)*2.7-7,'font-size':9,'font-weight':800,fill:PALM.TXT,
+        'text-anchor':'middle',class:'fade',style:'animation-delay:.7s'},vv.toFixed(4));
+    });
+  });
+  N.forEach((n,j)=>{
+    const x=colX(j),y=86+dy(j)-34;
+    txt(s,{x,y,'font-size':9,'font-weight':700,fill:PALM.LAB,'text-anchor':'middle',
+      'letter-spacing':'.06em',class:'fade',style:`animation-delay:${j*.05}s`},n+' проход'+(n===1?'':'а'));
+  });
+  txt(s,{x:450,y:322,'font-size':7.5,'font-weight':600,fill:PALM.FAINTDATA,'text-anchor':'middle',
+    'letter-spacing':'.12em',class:'fade',style:'animation-delay:1s'},
+    'РАДИУС = ПРЕВЫШЕНИЕ НАД 0.9100 · ТЕМНЕЕ = ВЫШЕ');
+});
+})();
+
+// ════ C8 · dumbbell queue ════  (что даёт полносвязный слой)
+(()=>{
+const D=[['2 слоя × 3 прохода',0.9469,0.9630],
+         ['3 слоя × 3 прохода',0.9493,0.9623],
+         ['6 слоёв, без петли',0.9452,0.9594],
+         ['3 слоя × 2 прохода',0.9454,0.9592]];
+obsReveal('dumbbell',s=>{
+  const y0=i=>62+i*54,X0=150,X1=360,mapX=v=>X0+(v-0.944)/0.021*(X1-X0);
+  D.forEach(([name,was,now],i)=>{
+    const y=y0(i),xa=mapX(was),xb=mapX(now);
+    txt(s,{x:140,y:y+3,'font-size':7.5,'font-weight':700,fill:PALM.LAB,'text-anchor':'end',
+      'letter-spacing':'.04em',class:'fade',style:`animation-delay:${i*.08}s`},name);
+    el(s,'line',{x1:X0-6,y1:y,x2:X1+6,y2:y,stroke:PALM.TRACK,'stroke-width':.7,
+      class:'fade',style:`animation-delay:${i*.08}s`});
+    const n=Math.round((now-was)*1000);
+    for(let k=0;k<n;k++){
+      const t=(k+.5)/n,x=xa+t*(xb-xa),yy=y+(rnd(k+1,i+3)-.5)*2.6;
+      el(s,'circle',{cx:x,cy:yy,r:1.5+rnd(k+2,i+4)*.9,fill:PALM.BEAD,opacity:.85,
+        class:'pop',style:`animation-delay:${.3+i*.08+k*.03}s`});
+    }
+    el(s,'circle',{cx:xa,cy:y,r:4.2,fill:PALM.BG,stroke:PALM.TXT,'stroke-width':1.3,
+      class:'pop',style:`animation-delay:${.2+i*.08}s`});
+    const after=el(s,'circle',{cx:xb,cy:y,r:4.6,fill:PALM.DATA,
+      class:'pop',style:`animation-delay:${.6+i*.08}s`});
+    tip(after,`${name} — без полносвязного ${was.toFixed(4)} → с ним ${now.toFixed(4)}`);
+    txt(s,{x:xa-9,y:y-8,'font-size':8,'font-weight':700,fill:PALM.FAINTDATA,'text-anchor':'end',
+      class:'fade',style:`animation-delay:${.3+i*.08}s`},was.toFixed(4));
+    txt(s,{x:xb+9,y:y-8,'font-size':10,'font-weight':800,fill:PALM.TXT,
+      class:'fade',style:`animation-delay:${.7+i*.08}s`},now.toFixed(4));
+  });
+  txt(s,{x:X1,y:292,'font-size':7,'font-weight':600,fill:PALM.FAINT,'text-anchor':'end',
+    class:'fade'},'ЛУЧШЕ →');
+  txt(s,{x:200,y:310,'font-size':7,'font-weight':600,fill:PALM.FAINTDATA,'text-anchor':'middle',
+    'letter-spacing':'.1em',class:'fade',style:'animation-delay:1s'},
+    'ОДНА БУСИНА = 0.001 · ПОЛЫЙ = БЕЗ СЛОЯ · ЧЁРНЫЙ = С НИМ');
+});
+})();
+
+// ════ B1 · rung bars ════  (разброс по зёрнам)
+(()=>{
+const D=[['L2×N3 + FC',[0.9617,0.9638,0.9635],0.9630],
+         ['L3×N3 + FC',[0.9636,0.9617,0.9617],0.9623],
+         ['L2×N3',[0.9463,0.9476,0.9467],0.9469],
+         ['L6×N1',[0.9441,0.9463,0.9453],0.9452]];
+const FLOOR=0.9400;
+obsReveal('seeds',s=>{
+  const x0=i=>76+i*82,base=258,step=4.2,HW=17;
+  D.forEach(([name,seeds,mean],i)=>{
+    const x=x0(i),v=Math.round((mean-FLOOR)*1000*2);
+    for(let k=0;k<v;k++){
+      const y=base-k*step,w=HW-1.5+rnd(k+1,i+2)*3;
+      el(s,'line',{x1:x-w,y1:y,x2:x+w,y2:y,stroke:PALM.TXT,'stroke-width':1,
+        opacity:.45+rnd(k+2,i+4)*.5,class:'fade',style:`animation-delay:${i*.08+k*.008}s`});
+      if(k%10===9)el(s,'circle',{cx:x+HW+5,cy:y,r:.8,fill:PALM.FAINT,
+        class:'fade',style:`animation-delay:${i*.08+k*.008}s`});
+    }
+    seeds.forEach((sv,k)=>{
+      const y=base-(sv-FLOOR)*1000*2*step;
+      const dot=el(s,'circle',{cx:x+HW+12+k*7,cy:y,r:2.8,fill:PALM.BG,stroke:PALM.TXT,'stroke-width':1.2,
+        class:'pop',style:`animation-delay:${.7+i*.08+k*.06}s`});
+      tip(dot,`${name} — зерно ${k}: ${sv.toFixed(4)}`);
+    });
+    const topY=base-(v-1)*step;
+    const num=txt(s,{x,y:topY-11,'font-size':10.5,'font-weight':800,fill:PALM.TXT,'text-anchor':'middle',
+      class:'fade',style:`animation-delay:${.4+i*.08}s`},mean.toFixed(4));
+    tip(num,`${name} — среднее по ${seeds.length} зёрнам`);
+    const sp=Math.max(...seeds)-Math.min(...seeds);
+    txt(s,{x,y:topY-25,'font-size':7.5,'font-weight':600,fill:PALM.LAB,'text-anchor':'middle',
+      class:'fade',style:`animation-delay:${.5+i*.08}s`},'размах '+sp.toFixed(4));
+    txt(s,{x,y:base+18,'font-size':7.5,'font-weight':700,fill:PALM.LAB,'text-anchor':'middle',
+      'letter-spacing':'.04em',class:'fade',style:`animation-delay:${i*.08}s`},name);
+  });
+  el(s,'line',{x1:34,y1:base+4,x2:372,y2:base+4,stroke:PALM.GRID,'stroke-width':.8,class:'fade'});
+  txt(s,{x:200,y:308,'font-size':7,'font-weight':600,fill:PALM.FAINTDATA,'text-anchor':'middle',
+    'letter-spacing':'.1em',class:'fade',style:'animation-delay:.9s'},
+    'ОДНА СТУПЕНЬ = 0.0005 НАД 0.9400 · ПОЛЫЙ КРУЖОК = ОТДЕЛЬНОЕ ЗЕРНО');
+});
+})();
+
+// ════ C4 · plumb scatter ════  (фронт Парето: цена прохода против качества)
+(()=>{
+// [подпись, цена L×N, метрика, млн параметров, класс]
+// класс: 0 без полносвязного · 1 полносвязный в цикле · 2 полносвязный после петли · 3 без петли
+const P=[['L2×N1',2,0.9176,1.86,0],['L3×N1',3,0.9334,2.66,0],['L4×N1',4,0.9367,3.46,0],
+         ['L6×N1',6,0.9452,5.05,0],['L3×N2',6,0.9454,2.66,0],['L2×N3',6,0.9469,1.86,0],
+         ['L3×N3',9,0.9493,2.66,0],['L6×N3',18,0.9480,5.05,0],['L2×N6',12,0.9494,1.86,0],
+         ['L3×N6',18,0.9495,2.66,0],['L4×N3',12,0.9521,3.46,0],['L4×N6',24,0.9536,3.46,0],
+         ['L3×N2',6,0.9592,2.66,1],['L2×N3',6,0.9630,1.86,1],['L3×N3',9,0.9623,2.66,1],
+         ['L3×N3',9,0.9569,3.46,2],['L6×N1',6,0.9594,5.05,3]];
+const COL=[PALM.FAINTDATA,PALM.DATA,PALM.BEAD,PALM.HERO];
+const NAMES=['без полносвязного','полносвязный в цикле','полносвязный после петли','без петли, свои веса'];
+obsReveal('pareto',s=>{
+  const X0=70,X1=750,base=256,mapX=c=>X0+(Math.log(c)-Math.log(2))/(Math.log(24)-Math.log(2))*(X1-X0),
+        mapY=v=>base-(v-0.915)*4100, rad=m=>3.2+Math.sqrt(m)*1.9;
+  // пол: логарифмические засечки по цене
+  [2,3,4,6,9,12,18,24].forEach((c,g)=>{
+    const x=mapX(c);
+    el(s,'line',{x1:x,y1:base,x2:x,y2:base-7,stroke:PALM.FLOOR,'stroke-width':.7,
+      class:'fade',style:`animation-delay:${g*.02}s`});
+    txt(s,{x,y:base+17,'font-size':8.5,'font-weight':600,fill:PALM.LAB,'text-anchor':'middle',
+      class:'fade'},c);
+  });
+  el(s,'line',{x1:X0-10,y1:base,x2:X1+10,y2:base,stroke:PALM.GRID,'stroke-width':.9,class:'fade'});
+  // горизонтали по метрике
+  [0.92,0.93,0.94,0.95,0.96].forEach(v=>{
+    el(s,'line',{x1:X0-10,y1:mapY(v),x2:X1+10,y2:mapY(v),stroke:PALM.TRACK,'stroke-width':.6,class:'fade'});
+    txt(s,{x:X0-16,y:mapY(v)+3,'font-size':8,'font-weight':600,fill:PALM.FAINT,'text-anchor':'end',
+      class:'fade'},v.toFixed(2));
+  });
+  // фронт Парето по всем точкам: дешевле и лучше одновременно никто не бывает
+  const front=P.filter(p=>!P.some(q=>q[1]<=p[1]&&q[2]>p[2])).sort((a,b)=>a[1]-b[1]);
+  el(s,'path',{d:'M'+front.map(p=>`${mapX(p[1])} ${mapY(p[2])}`).join(' L '),fill:'none',
+    stroke:PALM.TXT,'stroke-width':1.3,opacity:.5,pathLength:1,class:'draw',
+    style:'animation-duration:1.3s;animation-delay:.5s'});
+  P.forEach((p,i)=>{
+    const [name,cost,v,mln,cls]=p,x=mapX(cost),y=mapY(v),onFront=front.includes(p);
+    el(s,'line',{x1:x,y1:base,x2:x,y2:y,stroke:PALM.QUIET,'stroke-width':.5,
+      class:'fade',style:`animation-delay:${.2+i*.03}s`});
+    const dot=el(s,'circle',{cx:x,cy:y,r:rad(mln),fill:COL[cls],
+      stroke:onFront?PALM.TXT:'none','stroke-width':onFront?1.4:0,
+      class:'pop',style:`animation-delay:${.25+i*.03}s`});
+    tip(dot,`${name} · ${NAMES[cls]} — цена ${cost}, ${mln} млн параметров, P@R0.95 = ${v.toFixed(4)}`);
+  });
+  // подписи: на фронте и у заметных промахов
+  const LAB=[['L2×N3 + FC',6,0.9630,0,-16,'middle'],['L3×N3 + FC',9,0.9623,13,-11,'start'],
+             ['L6 без петли + FC',6,0.9594,16,10,'start'],['L3×N3 + FC после петли',9,0.9569,-13,13,'end'],
+             ['L4×N6',24,0.9536,0,-14,'middle'],['L4×N3',12,0.9521,0,-14,'middle'],
+             ['L2×N3',6,0.9469,-12,2,'end'],['L2×N1',2,0.9176,0,-13,'middle']];
+  LAB.forEach(([t,c,v,dx,dy,an])=>
+    txt(s,{x:mapX(c)+dx,y:mapY(v)+dy,'font-size':8.5,'font-weight':800,fill:PALM.TXT,'text-anchor':an,
+      style:`paint-order:stroke;stroke:${PALM.HALO};stroke-width:3.2px;animation-delay:1s`,
+      class:'fade'},t));
+  // легенда классов
+  NAMES.forEach((n,k)=>{
+    const lx=X0+6+k*172,ly=312;
+    el(s,'circle',{cx:lx,cy:ly-3,r:5,fill:COL[k],class:'pop',style:`animation-delay:${1.1+k*.05}s`});
+    txt(s,{x:lx+10,y:ly,'font-size':8.5,'font-weight':600,fill:PALM.LAB,
+      class:'fade',style:`animation-delay:${1.1+k*.05}s`},n);
+  });
+  // легенда размера
+  [[1.86,'1.9'],[3.46,'3.5'],[5.05,'5.1']].forEach(([m,l],k)=>{
+    const lx=X1-104+k*46,ly=286;
+    el(s,'circle',{cx:lx,cy:ly-4,r:rad(m),fill:'none',stroke:PALM.FAINT,'stroke-width':1,
+      class:'pop',style:`animation-delay:${1.3+k*.05}s`});
+    txt(s,{x:lx,y:ly+14,'font-size':7.5,'font-weight':600,fill:PALM.FAINT,'text-anchor':'middle',
+      class:'fade',style:`animation-delay:${1.3+k*.05}s`},l);
+  });
+  txt(s,{x:X1-130,y:282,'font-size':7.5,'font-weight':600,fill:PALM.FAINT,'text-anchor':'end',
+    class:'fade',style:'animation-delay:1.3s'},'РАЗМЕР = МЛН ПАРАМЕТРОВ');
+  txt(s,{x:410,y:base+34,'font-size':8,'font-weight':600,fill:PALM.LAB,'text-anchor':'middle',
+    'letter-spacing':'.06em',class:'fade'},'ЦЕНА: L × N — ПРИМЕНЕНИЙ СЛОЯ ЗА ПРЯМОЙ ПРОХОД (ЛОГ)');
+  txt(s,{x:30,y:mapY(0.945),'font-size':7.5,'font-weight':600,fill:PALM.FAINT,
+    transform:`rotate(-90 30 ${mapY(0.945)})`,'text-anchor':'middle','letter-spacing':'.08em',
+    class:'fade'},'ЛУЧШЕ ↑');
+});
+})();
+
+</script>
+</body>
+</html>

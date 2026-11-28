@@ -1,0 +1,422 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Поручения от 23 октября</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600&family=Golos+Text:wght@400;500;600&display=swap">
+<style>
+/* Одна колонка. Каждое поручение — три подписанные строки: просили / сделали / получили.
+   Палитра проекта «Сумерки над водой» (scripts/baikal_style.py), hex не придумывается. */
+:root{
+  --bg:#fcfcfb; --surface:#ffffff; --sunken:#f6f6f3;
+  --ink:#161616; --ink2:#52514e; --muted:#898781;
+  --line:#e6e5e1; --axis:#c3c2b7;
+  --deep:#334565; --water:#4A74A4; --shallow:#69ACC6;
+  --terra:#C97152; --sand:#DBB06B; --ice:#BBDBE1;
+  --font-d:"Spectral",Georgia,"Times New Roman",serif;
+  --font-b:"Golos Text","Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10151d; --surface:#171e28; --sunken:#141b24;
+  --ink:#eef1f4; --ink2:#b4bcc6; --muted:#8794a1;
+  --line:#27303c; --axis:#3b4756;
+  --deep:#8FC2D6; --water:#69ACC6; --shallow:#4A74A4;
+  --terra:#DE9271; --sand:#DBB06B; --ice:#2b3b45;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#10151d; --surface:#171e28; --sunken:#141b24;
+  --ink:#eef1f4; --ink2:#b4bcc6; --muted:#8794a1;
+  --line:#27303c; --axis:#3b4756;
+  --deep:#8FC2D6; --water:#69ACC6; --shallow:#4A74A4;
+  --terra:#DE9271; --sand:#DBB06B; --ice:#2b3b45;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-b);
+  font-size:15px;line-height:1.6;margin:0}
+.wrap{max-width:860px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:40px 72px}
+h1,h2,h3{font-family:var(--font-d);text-wrap:balance;margin:0}
+h1{font-size:34px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
+h2{font-size:23px;font-weight:600}
+h3{font-size:18px;font-weight:600;line-height:1.3}
+p,ul{margin:0}
+ul{padding-left:20px}
+li+li{margin-top:5px}
+.lede{font-size:17px;color:var(--ink2);max-width:66ch}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);font-weight:600}
+.prose{max-width:68ch}
+.meta{font-size:13px;color:var(--muted);max-width:68ch}
+header{display:flex;flex-direction:column;gap:14px;padding-bottom:26px}
+section{display:flex;flex-direction:column;gap:18px;padding-block:32px;
+  border-top:1px solid var(--line)}
+b,strong{font-weight:600}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;
+  background:var(--sunken);padding:.1em .34em;border-radius:3px;color:var(--ink2)}
+
+/* пилюли состояния: вид, а не только слово */
+.pill{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;
+  padding:2px 8px;border-radius:10px;white-space:nowrap;
+  border:1px solid var(--line);color:var(--ink2);background:var(--sunken)}
+.pill.ok{color:var(--water);border-color:color-mix(in oklab,var(--water) 40%,var(--line))}
+.pill.no{color:var(--terra);border-color:color-mix(in oklab,var(--terra) 40%,var(--line))}
+.pill.run{color:var(--sand);border-color:color-mix(in oklab,var(--sand) 50%,var(--line))}
+
+/* поручение */
+.items{display:flex;flex-direction:column;gap:30px}
+.item{display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:start}
+.num{font-family:var(--font-d);font-size:24px;font-weight:600;
+  color:var(--shallow);line-height:1.15;font-variant-numeric:tabular-nums}
+.body{display:flex;flex-direction:column;gap:13px;min-width:0}
+.head{display:flex;flex-direction:column;gap:7px}
+.rows{display:flex;flex-direction:column;gap:11px;
+  border-left:2px solid var(--line);padding-left:16px}
+.row{display:grid;grid-template-columns:86px 1fr;gap:14px;align-items:baseline}
+.row .lab{font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  font-weight:600;color:var(--muted);padding-top:3px}
+.row .txt{max-width:64ch;min-width:0}
+.row.got .lab{color:var(--deep)}
+.row.got .txt{color:var(--ink)}
+.row.ask .txt,.row.did .txt{color:var(--ink2)}
+
+/* врезка: один вывод, на котором держится страница */
+.key{background:var(--sunken);border-left:3px solid var(--deep);
+  padding:15px 18px;border-radius:0 6px 6px 0;max-width:68ch}
+.key .eyebrow{color:var(--deep)}
+
+@media (max-width:620px){
+  .row{grid-template-columns:1fr;gap:2px}
+  .row .lab{padding-top:0}
+}
+@media (max-width:460px){
+  h1{font-size:27px}h2{font-size:20px}h3{font-size:17px}
+  .item{grid-template-columns:26px 1fr;gap:10px}
+  .num{font-size:20px}
+  .rows{padding-left:13px}
+}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Baikal-GVD · направление по хитам · 05 ноября 2026</div>
+  <h1>Поручения от 23 октября</h1>
+  <p class="lede">Одиннадцать поручений со встречи 23 октября. По каждому: что просили,
+  что для этого сделали и какое число или ответ получили.</p>
+  <p class="meta">Источник — расшифровка встречи 23.10 (58 мин), разобрана в <code>PLAN.md</code> §21.1.
+  Сверка по реестру экспериментов и журналам прогонов. Если не сказано иное, число — медиана угловой
+  ошибки на проверочной выборке 4800 событий, признаки v2.3, кат по предсказанию сети. Отрицательный
+  ответ — тоже закрытое поручение: он измерен, а не пропущен.</p>
+</header>
+
+<section>
+  <h2 class="prose">Сводка</h2>
+  <p class="prose">Из одиннадцати поручений <b>десять закрыты</b>, включая абляцию по частям:
+  третье влияние пришло в 3:21 ночи 6 ноября. Одно — вес вспомогательной потери — закрыто
+  на прежней постановке и не повторено на нынешней, цена вопроса около&nbsp;0.1°.</p>
+  <p class="prose">Три поручения дали <b>отрицательный ответ</b>: кат сам по себе не спасает обучение
+  с нуля, блокировка градиента головы σ делает хуже, время активации хита в прямом виде ничего не несёт.
+  Все три отвергнуты измерением, и из третьего выросла подсказка, которая работает.</p>
+</section>
+
+<section>
+  <h2 class="prose">По пунктам</h2>
+
+  <div class="items">
+
+    <div class="item">
+      <div class="num">1</div>
+      <div class="body">
+        <div class="head">
+          <h3>Кат 8:2 при обучении — по предсказаниям сети</h3>
+          <div><span class="pill ok">сделано</span></div>
+        </div>
+        <div class="rows">
+          <div class="row ask"><div class="lab">просили</div><div class="txt">Отбирать события
+          катом «больше 8 хитов не меньше чем на двух гирляндах», причём <b>по предсказаниям сети
+          сигнал/шум, а не по истинной разметке</b>, и учить сеть на этом отборе, а не только мерить.</div></div>
+          <div class="row did"><div class="lab">сделали</div><div class="txt">Нарезаны отдельные
+          шарды <code>data_direction_cutnet</code>: больше 8 хитов с p&nbsp;&gt;&nbsp;0.5 по фильтру
+          <code>fclast_L2_N3_v23_s1</code> не меньше чем на двух гирляндах. Все ступени учатся и меряются
+          на них; кат по истине остался только в названных контролях.</div></div>
+          <div class="row got"><div class="lab">получили</div><div class="txt">Отбор по сети и отбор
+          по истине совпадают на <b>99.4&nbsp;%</b> событий. Попутно выяснилось, что прежний способ
+          (кат внутри батча) был артефактом: батч получался неполный, и из этого ложно выходило
+          «кат вредит».</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="num">2</div>
+      <div class="body">
+        <div class="head">
+          <h3>Почему сеть не училась с нуля</h3>
+          <div><span class="pill no">ответ отрицательный</span></div>
+        </div>
+        <div class="rows">
+          <div class="row ask"><div class="lab">просили</div><div class="txt">Объяснить, почему обучение
+          со случайного старта не шло. Версия Ивана Вячеславовича: где-то баг, а с правильным катом сеть должна учиться
+          и без фильтра хитов, и без старта с весов другой сети.</div></div>
+          <div class="row did"><div class="lab">сделали</div><div class="txt">Прогон с катом и без фильтра
+          хитов, и отдельно — разбор кривых обучения трёх зёрен базового рецепта эпоха за эпохой.</div></div>
+          <div class="row got"><div class="lab">получили</div><div class="txt">Бага нет, но и версия
+          не подтвердилась: <b>кат сам по себе не спасает</b> — без фильтра сеть остаётся на 47.5°, то есть
+          на уровне случайного ответа. Учится она с катом <b>и</b> фильтром. Причина видна по кривым:
+          угловая потеря со случайного старта плохо обусловлена — все три зерна базы стоят на 47° на десятой
+          эпохе, а <b>одно из трёх стоит там до двухсотой и не выходит никогда</b> (итог 5.89° против 2.22°
+          у соседнего зерна). Разброс по зёрнам — 3.67°.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="num">3</div>
+      <div class="body">
+        <div class="head">
+          <h3>Рост модуля выхода</h3>
+          <div><span class="pill ok">сделано</span></div>
+        </div>
+        <div class="rows">
+          <div class="row ask"><div class="lab">просили</div><div class="txt">Разобраться с тем, что
+          модуль предсказанного вектора направления растёт по ходу обучения.</div></div>
+          <div class="row did"><div class="lab">сделали</div><div class="txt">В потерю добавлен штраф
+          0.1·(|p|−1)², он стоит во всех рецептах без исключения.</div></div>
+          <div class="row got"><div class="lab">получили</div><div class="txt">Рост снят, вопрос закрыт;
+          формулировка записана в <code>METHOD.md</code>.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="num">4</div>
+      <div class="body">
+        <div class="head">
+          <h3>Блокировать градиент головы σ на кодировщик</h3>
+          <div><span class="pill no">ответ отрицательный</span></div>
+        </div>
+        <div class="rows">
+          <div class="row ask"><div class="lab">просили</div><div class="txt">Проверить гипотезу, что
+          градиент головы неопределённости тянет общие веса в свою сторону: оборвать его на входе
+          в кодировщик.</div></div>
+          <div class="row did"><div class="lab">сделали</div><div class="txt">Обрыв одной строкой
+          (<code>detach</code>), отдельный прогон на том же рецепте.</div></div>
+          <div class="row got"><div class="lab">получили</div><div class="txt">Стало <b>хуже</b> контроля:
+          3.6° против 2.5° тогда и <b>3.72°</b> на нынешней постановке. Гипотеза отвергнута прямым замером,
+          знак оказался обратным. В рецепт не берём — это измеренный ответ, а не отказ пробовать.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="num">5</div>
+      <div class="body">
+        <div class="head">
+          <h3>Вес вспомогательной потери</h3>
+          <div><span class="pill ok">сделано</span> <span class="pill run">не повторено</span></div>
+        </div>
+        <div class="rows">
+          <div class="row ask"><div class="lab">просили</div><div class="txt">Подобрать вес
+          вспомогательной потери по хитам, а не брать его на глаз.</div></div>
+          <div class="row did"><div class="lab">сделали</div><div class="txt">Скан по трём значениям:
+          0.3 / 1 / 3.</div></div>
+          <div class="row got"><div class="lab">получили</div><div class="txt">2.7 / 2.5 / 2.4° —
+          монотонно, верхний край лучше на 0.1°. <b>Хвост, который надо назвать вслух:</b> скан не повторён
+          на нынешней постановке, а в лестнице стоит вес 1, не 3. Цена вопроса — около 0.1°.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="num">6</div>
+      <div class="body">
+        <div class="head">
+          <h3>Абляция: развести aux, голову σ и затухание шага</h3>
+          <div><span class="pill ok">сделано</span></div>
+        </div>
+        <div class="rows">
+          <div class="row ask"><div class="lab">просили</div><div class="txt">Не показывать рецепт целиком,
+          а развести три добавки по отдельности и сказать вклад каждой.</div></div>
+          <div class="row did"><div class="lab">сделали</div><div class="txt">Вспомогательная потеря —
+          по три зерна с каждой стороны. Голова σ — сверх просьбы: на двух бюджетах и отдельно с обрывом
+          градиента. Затухание шага — прогон <code>lad_nodec_s0</code>, полосы вердикта названы
+          до запуска, число пришло в 3:21 ночи 6 ноября. Вклад каждого инструмента считается
+          <b>попарно, зерно к своему зерну</b>, а не вычитанием лучших чисел.</div></div>
+          <div class="row got"><div class="lab">получили</div><div class="txt">
+            <ul>
+              <li><b>Вспомогательная потеря — работает:</b> попарно −0.32 / −0.38 / −3.76°,
+              в среднем <b>−1.49°</b>. Среднее тянет одно зерно из трёх — то, где обучение без неё
+              вообще не пошло. Честно: немного улучшает и сильно страхует от провала.</li>
+              <li><b>Голова σ — вредит, и на обоих бюджетах:</b> попарно <b>+0.43°</b> на 818 эпохах
+              и <b>+0.19°</b> на 1636, три зерна против трёх. Сверх точности она стоит
+              воспроизводимости: размах без неё 0.05°, с ней 0.32°.
+              <b>Прежнее наше утверждение «стоит не точности, а эпох» отозвано:</b> на двух зёрнах
+              так и выходило (1.53 против 1.54), третьи зёрна его сняли — двойной бюджет цену
+              уменьшает вдвое, но не снимает.</li>
+              <li><b>Затухание шага — не делает ничего:</b> без него <b>2.01°</b> против <b>2.13°</b>
+              у того же зерна, попарно −0.12° при разбросе самого рецепта 0.28°. На одном зерне и
+              внутри разброса это «неотличимо», а не «лучше без него». Предсказание при этом
+              промахнулось знаком: ждал, что без затухания станет хуже.</li>
+            </ul>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="num">7</div>
+      <div class="body">
+        <div class="head">
+          <h3>Записать в документации, что потеря одна на всё</h3>
+          <div><span class="pill ok">сделано</span></div>
+        </div>
+        <div class="rows">
+          <div class="row ask"><div class="lab">просили</div><div class="txt">Записать явно, а не
+          держать в голове: потеря одна, обе головы учатся через неё.</div></div>
+          <div class="row did"><div class="lab">сделали</div><div class="txt">Заведён <code>METHOD.md</code>
+          прямо по этой просьбе, 24 октября.</div></div>
+          <div class="row got"><div class="lab">получили</div><div class="txt">В файле записаны одна
+          потеря и один NLL на обе головы, единицы всех величин и оба ката. Правило работы: меняется
+          код — правится этот файл.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="num">8</div>
+      <div class="body">
+        <div class="head">
+          <h3>Метрики: по типам, от энергии, от длины трека, отбор по σ</h3>
+          <div><span class="pill ok">сделано</span></div>
+        </div>
+        <div class="rows">
+          <div class="row ask"><div class="lab">просили</div><div class="txt">Разложить ошибку по типам
+          событий, по энергии и по длине трека, а кривую отбора по σ построить <b>в форме, которую задал Иван Вячеславович</b>: порог
+          от ∞ к 0, по осям — доля оставленных событий и ошибка, медианная и максимальная.</div></div>
+          <div class="row did"><div class="lab">сделали</div><div class="txt">Разбивка по типам
+          (nuatm / nue2) выводится отдельными столбцами в каждом журнале обучения, остальные три — отдельными
+          экспериментами, и затем пересчитаны на нынешней постановке.</div></div>
+          <div class="row got"><div class="lab">получили</div><div class="txt">Все четыре есть. Ошибка
+          от длины трека пересчитана на лучшей сети: <b>1.66° против 2.51°</b> у версии 24 октября.
+          Кривая отбора по σ построена именно в той форме, которую задал Иван Вячеславович.
+          <b>Поправка 6 ноября:</b> просьба была сказана как стоячее правило — «для следующих таблиц
+          пиши, пожалуйста, отдельно для nuatm и для nue2» (24:31), — а у нас разбивка жила
+          отдельным разделом, тогда как главные таблицы давали одну общую медиану. Теперь столбцы
+          по типам стоят и в таблице лестницы, и в абляции. Из этого сразу вышел результат, которого
+          в общей медиане не видно: <b>перенос покупает точность почти только на nue2</b> (попарно
+          −0.75° против −0.21° у nuatm), и порядок типов после переноса переворачивается.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="num">9</div>
+      <div class="body">
+        <div class="head">
+          <h3>К вторнику 27 октября: precision–recall и длина трека для доклада</h3>
+          <div><span class="pill ok">сделано и отправлено</span></div>
+        </div>
+        <div class="rows">
+          <div class="row ask"><div class="lab">просили</div><div class="txt">К сроку — precision–recall
+          по трём типам <b>для доклада Ивана Вячеславовича</b> и ошибку от длины трека в виде, пригодном
+          для презентации.</div></div>
+          <div class="row did"><div class="lab">сделали</div><div class="txt">Четыре графика:
+          precision–recall по трём типам, ошибка от длины трека отдельно в презентационном виде, ошибка
+          от энергии, отбор по σ.</div></div>
+          <div class="row got"><div class="lab">получили</div><div class="txt">Готовы и отправлены.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="num">10</div>
+      <div class="body">
+        <div class="head">
+          <h3>Точка трека, время активации хита, графы причинности</h3>
+          <div><span class="pill ok">сделано</span></div>
+        </div>
+        <div class="rows">
+          <div class="row ask"><div class="lab">просили</div><div class="txt">Добавить предсказание точки
+          трека вторым членом потери; попробовать подсказку на время активации хита; графы причинности
+          отложить — это решение Ивана Вячеславовича, принятое на встрече.</div></div>
+          <div class="row did"><div class="lab">сделали</div><div class="txt">Второй член потери собран,
+          коэффициент подобран. Идея времени активации проверена <b>арифметикой до прогона и без карты</b>;
+          вместо неё поставлена плотная подсказка по хитам на геометрию относительно трека — продольная
+          координата и поперечное расстояние.</div></div>
+          <div class="row got"><div class="lab">получили</div><div class="txt">
+            <ul>
+              <li><b>Точка трека:</b> угол не страдает (1.652°, внутри разброса контроля), поперечный
+              промах — медиана <b>1.015 м</b> по трём зёрнам (1.026 / 1.015 / 1.003). Отдельно разобрано,
+              что метрика «расстояние между прямыми» даёт скидку примерно треть за перекос направления,
+              и честнее мерить поперечный промах; это из материалов Г.&nbsp;Плотникова, не наше.
+              <b>Утром 6 ноября это закрылось тремя зёрнами:</b> на двойном бюджете голова точки
+              меняет угол на <b>−0.02°</b> попарно к своему зерну при разбросе рецепта 0.03° — то есть
+              не даёт и не стоит ничего, и «угол не страдает» теперь стоит не на одном замере.
+              Сама же точка на двойном бюджете <b>улучшается</b>: 0.924 / 0.912 / 0.902 м против
+              1.026 / 1.015 / 1.003, попарно <b>−0.102 / −0.103 / −0.101 м</b> — эффект в четыре с
+              половиной раза больше разброса зёрен и воспроизводится до 0.002 м. Прежнее «0.09 м по
+              одному зерну» заменено этим. Тривиальный ответ (центр масс хитов) — 19.3 м.</li>
+              <li><b>Время активации хита — отвергнуто:</b> геометрическое время от истинного трека
+              на <b>98.7&nbsp;%</b> читается из уже измеренного времени хита (корреляция 0.994), а остаток
+              34 нс предсказуем лишь на 17&nbsp;%. Учить сеть предсказывать то, что уже лежит у неё
+              на входе, нечему. Карту на это не потратили.</li>
+              <li><b>Идея в другой форме — и тут два измерения расходятся.</b> Подсказка на геометрию
+              относительно трека (продольная координата и поперечное расстояние) на прежней постановке дала
+              <b>1.509° против контроля 1.62 / 1.65 / 1.65°</b> при разбросе по зёрнам 0.03° — выигрыш
+              вчетверо больше разброса. Но та же подсказка, поставленная ступенью лестницы на нынешней
+              постановке, даёт <b>ровно ноль</b>: попарно к своему зерну +0.015 и −0.019°, среднее −0.002
+              при разбросе рецепта 0.021°. Два замера одной идеи противоречат друг другу, и мы пока
+              не знаем почему; в рецепт подсказка <b>не идёт</b>, пока это не разобрано. Идея
+              Ивана Вячеславовича, и честный ответ по ней — «не воспроизводится», а не «сработала».</li>
+              <li><b>Графы причинности:</b> проверено, что причинный граф не даёт ничего — граф,
+              построенный по случайному направлению, неотличим от графа по оценке сети (23.96 против 24.01
+              при разбросе по зёрнам 0.30).</li>
+            </ul>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="num">11</div>
+      <div class="body">
+        <div class="head">
+          <h3>Присылать саммари встреч</h3>
+          <div><span class="pill ok">сделано и отправлено</span></div>
+        </div>
+        <div class="rows">
+          <div class="row ask"><div class="lab">просили</div><div class="txt">Присылать письменное
+          саммари после каждой встречи.</div></div>
+          <div class="row did"><div class="lab">сделали</div><div class="txt">Саммари встречи 23 октября
+          написано по расшифровке, 15 КБ.</div></div>
+          <div class="row got"><div class="lab">получили</div><div class="txt">Отправлено.</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <div class="key">
+    <div class="eyebrow">что осталось</div>
+    <p class="prose" style="margin-top:7px">Из одиннадцати пунктов незакрытым остался один:
+    <b>вес вспомогательной потери</b> не перемерен на нынешней постановке, цена вопроса около 0.1°.
+    Абляция закрылась ночью перед встречей — из трёх инструментов один работает, один вредит, один
+    не делает ничего — но у последнего есть оговорка, пришедшая в 13:00 6 ноября: вред головы σ
+    поверх переноса исчезает (+0.03° вместо +0.43°), то есть он был вредом обусловленности, а не
+    самого члена потери. Замер, которого не хватало нам самим, а не по поручению, <b>кончился в 07:30
+    6 ноября</b> и отвечает на главный вопрос «почему перенос помогает»: старт с весов сети сигнал/шум,
+    которая не видела ни одного градуса направления, даёт <b>1.437°</b> против <b>2.131°</b> у того же
+    рецепта со случайного старта — <b>−0.69°</b>, полоса названа до запуска и подтверждена с запасом
+    вдвое. Выигрыш переноса не требует знания о направлении в источнике. Ещё три замера считаются:
+    перенос без головы σ <b>закрылся в 13:00</b> (1.462° — знание источника не даёт ничего: источник
+    без направления дал 1.437°), а перезапуск со своего же чекпойнта, второе зерно старта с фильтра
+    и слабый источник переноса кончатся после встречи.</p>
+  </div>
+</section>
+
+</div>

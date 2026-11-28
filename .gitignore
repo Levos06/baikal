@@ -11,7 +11,28 @@ data_processed_100k/
 data_processed_50k/
 data_processed_50k_v2/
 *.h5
-
-# Large runtime logs (local only)
 logs/highres_gpu_debug.csv
 marathon_gpu.csv
+
+# тяжёлые артефакты и медиа (локальные, в репо не идут)
+*.npz
+*.pt
+*.pth
+*.webm
+*.mp4
+*.mp3
+*.wav
+*.m4a
+*.zip
+*.gz
+tg_saved/
+recordings/
+audio_*/
+transcripts/**/audio/
+meeting_2026-11-20/
+meeting_2026-10-16/
+video/
+*.pdf
+!proceedings_mifi_2026/tex/*.pdf
+.DS_Store
+._*

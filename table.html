@@ -1,0 +1,91 @@
+<title>Лестница</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#fcfcfb; --surface:#ffffff; --sunken:#f6f6f3;
+  --ink:#161616; --ink2:#52514e; --muted:#898781;
+  --line:#e6e5e1;
+  --water:#4A74A4; --terra:#C97152;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10151d; --surface:#171e28; --sunken:#141b24;
+  --ink:#eef1f4; --ink2:#b4bcc6; --muted:#8794a1;
+  --line:#27303c;
+  --water:#69ACC6; --terra:#DE9271;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#10151d; --surface:#171e28; --sunken:#141b24;
+  --ink:#eef1f4; --ink2:#b4bcc6; --muted:#8794a1;
+  --line:#27303c;
+  --water:#69ACC6; --terra:#DE9271;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--ink);margin:0;
+  font-family:"Golos Text","Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.6}
+.wrap{max-width:860px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:40px}
+.tw{overflow-x:auto;min-width:0;border:1px solid var(--line);border-radius:6px;
+  background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;
+  font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 13px;border-bottom:1px solid var(--line);
+  vertical-align:top}
+thead th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--muted);font-weight:600;white-space:nowrap;background:var(--sunken)}
+tbody tr:last-child td{border-bottom:none}
+td.n,th.n{text-align:right;white-space:nowrap}
+.meta{font-size:12px;color:var(--muted);display:block;font-weight:400}
+.good{color:var(--water);font-weight:600}
+.bad{color:var(--terra);font-weight:600}
+b,strong{font-weight:600}
+</style>
+
+<div class="wrap">
+  <div class="tw">
+  <table>
+    <thead><tr><th>ступень</th><th class="n">всё</th><th class="n">nuatm</th><th class="n">nue2</th><th class="n">вклад</th></tr></thead>
+    <tbody>
+      <tr><td>база: кат, угловая потеря, случайный старт</td>
+          <td class="n">2,57°<span class="meta">2,22 / 2,57 / 5,89</span></td>
+          <td class="n">1,97<span class="meta">1,83 / 1,97 / 3,43</span></td>
+          <td class="n">2,75<span class="meta">2,36 / 2,75 / 6,76</span></td>
+          <td class="n">—</td></tr>
+      <tr><td>+ вспомогательная потеря сигнал/шум по хитам</td>
+          <td class="n">2,13°<span class="meta">1,90 / 2,13 / 2,18</span></td>
+          <td class="n">1,77<span class="meta">1,58 / 1,77 / 1,80</span></td>
+          <td class="n">2,25<span class="meta">1,97 / 2,25 / 2,31</span></td>
+          <td class="n good">−0,44</td></tr>
+      <tr><td>+ голова σ</td>
+          <td class="n">2,62°<span class="meta">2,24 / 2,62 / 2,64</span></td>
+          <td class="n">2,07<span class="meta">1,96 / 2,07 / 2,16</span></td>
+          <td class="n">2,77<span class="meta">2,33 / 2,77 / 2,85</span></td>
+          <td class="n bad">+0,49</td></tr>
+      <tr><td>+ старт с весов предобученной сети</td>
+          <td class="n">1,43°<span class="meta">1,428 / 1,430 / 1,449</span></td>
+          <td class="n">1,50<span class="meta">1,49 / 1,50 / 1,54</span></td>
+          <td class="n good">1,42<span class="meta">1,41 / 1,42 / 1,45</span></td>
+          <td class="n good">−1,19</td></tr>
+      <tr><td>для сравнения: случайный старт, двойной бюджет<span class="meta">не ступень лестницы; голова σ есть, как и в строке выше</span></td>
+          <td class="n">1,81°<span class="meta">1,53 / 1,81 / 1,85</span></td>
+          <td class="n">1,70<span class="meta">1,61 / 1,70 / 1,74</span></td>
+          <td class="n">1,82<span class="meta">1,51 / 1,82 / 1,89</span></td>
+          <td class="n bad">+0,38<span class="meta">к строке выше</span></td></tr>
+      <tr><td>+ двойной бюджет (1636 эпох)</td>
+          <td class="n">1,28°<span class="meta">1,276 / 1,277 / 1,305</span></td>
+          <td class="n">1,36<span class="meta">1,36 / 1,36 / 1,39</span></td>
+          <td class="n good">1,27<span class="meta">1,26 / 1,27 / 1,30</span></td>
+          <td class="n good">−0,15</td></tr>
+      <tr><td>+ четверной бюджет (3272 эпохи)</td>
+          <td class="n">1,19°<span class="meta">одно зерно</span></td>
+          <td class="n">1,29<span class="meta">одно зерно</span></td>
+          <td class="n good">1,17<span class="meta">одно зерно</span></td>
+          <td class="n good">−0,09</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>

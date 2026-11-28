@@ -1,0 +1,62 @@
+/home/levos/.local/lib/python3.12/site-packages/torch/cuda/__init__.py:435: UserWarning: 
+    Found GPU5 Tesla P100-PCIE-16GB which is of cuda capability 6.0.
+    Minimum and Maximum cuda capability supported by this version of PyTorch is
+    (7.0) - (12.0)
+    
+  queued_call()
+/home/levos/.local/lib/python3.12/site-packages/torch/cuda/__init__.py:435: UserWarning: 
+    Please install PyTorch with a following CUDA
+    configurations:  12.6 following instructions at
+    https://pytorch.org/get-started/locally/
+    
+  queued_call()
+/home/levos/.local/lib/python3.12/site-packages/torch/cuda/__init__.py:435: UserWarning: 
+Tesla P100-PCIE-16GB with CUDA capability sm_60 is not compatible with the current PyTorch installation.
+The current PyTorch install supports CUDA capabilities sm_70 sm_75 sm_80 sm_86 sm_90 sm_100 sm_120.
+If you want to use the Tesla P100-PCIE-16GB GPU with PyTorch, please check the instructions at https://pytorch.org/get-started/locally/
+
+  queued_call()
+веса checkpoints/best_lad_trc_s1.pt, параметров 2127110
+события: 23891, длина трека посчитана по истинным сигнальным хитам до фильтра
+фильтр fclast_L2_N3_v23_s1 p>0.5: оставлено событий 23891/23891, сигнала сохранено 0.991, чистота оставленного 0.981
+событий в дампе: 23891; медиана по всем 1.218°
+дамп сохранён: /home/levos/experiments/2026-11-08_track_length_two_seeds/breakdown_lad_trc_s1_allval.npz
+
+Ошибка по типу события
+тип                     событий   медиана     68 %     90 %      макс
+тип 0                      4253     1.363    2.623    6.256    76.927
+тип 1                     19638     1.193    2.305    7.345   136.028
+
+Ошибка от энергии (как лежит в шардах)
+энергия                 событий   медиана     68 %     90 %      макс
+0–100                       384     2.624    4.124    9.578    44.587
+100–300                    1589     1.533    2.881    6.416    49.165
+300–1000                   1920     1.228    2.426    6.016    93.352
+1000–3000                  2306     2.019    3.803    9.650   120.747
+3000–10000                 3014     1.971    3.600    9.831   136.028
+10000–30000                3044     1.472    2.898    8.986   113.131
+>30000                    11634     0.925    1.658    5.240   126.804
+
+Ошибка от длины трека (макс. расстояние между сигнальными ОМ, м)
+длина                   событий   медиана     68 %     90 %      макс
+50–100 м                   1222     5.117    8.806   22.304   133.347
+100–150 м                  8511     2.044    3.657   10.042   136.028
+150–200 м                  5536     1.046    1.824    5.149    87.115
+200–250 м                  3578     0.778    1.391    4.125    79.614
+250–300 м                  2014     0.609    1.098    3.528    23.892
+>300 м                     3030     0.486    0.899    3.095    26.235
+
+Кривая отбора по σ (порог от ∞ к 0; σ = exp(log σ² / 2), порядок — всё, что нужно)
+  доля оставленных  событий   медиана     68 %     90 %      макс
+              1.00    23891     1.218    2.370    7.037   136.028
+              0.90    21502     1.029    1.847    4.551   120.747
+              0.80    19113     0.885    1.481    3.363   120.747
+              0.70    16724     0.761    1.210    2.561    25.212
+              0.60    14335     0.656    1.000    2.009    25.212
+              0.50    11946     0.567    0.841    1.576    25.212
+              0.40     9556     0.485    0.697    1.248    25.212
+              0.30     7167     0.414    0.586    1.010    13.008
+              0.20     4778     0.344    0.475    0.773     7.693
+              0.10     2389     0.277    0.362    0.572     6.160
+              0.05     1195     0.241    0.314    0.471     6.160
+КОД 0

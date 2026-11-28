@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Отчёт: линейка экспериментов General MPNN (Baikal-GVD)</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 10.5pt; line-height: 1.5; color: #1a1a1a;
+    max-width: 100%; margin: 0; padding: 0;
+  }
+  h1 { font-size: 22pt; color: #0d3b66; margin: 0 0 4pt; line-height: 1.15; }
+  h2 { font-size: 15pt; color: #0d3b66; border-bottom: 2px solid #0d3b66;
+       padding-bottom: 3pt; margin: 26pt 0 10pt; page-break-after: avoid; }
+  h3 { font-size: 12.5pt; color: #14507a; margin: 16pt 0 6pt; page-break-after: avoid; }
+  h4 { font-size: 11pt; color: #333; margin: 12pt 0 4pt; page-break-after: avoid; }
+  p { margin: 6pt 0; text-align: justify; }
+  code { font-family: "SF Mono", "Consolas", "Menlo", monospace; font-size: 9pt;
+         background: #eef2f6; padding: 1px 4px; border-radius: 3px; color: #b1003a; }
+  pre { background: #1e2430; color: #e6edf3; padding: 10px 13px; border-radius: 6px;
+        font-family: "SF Mono","Consolas","Menlo",monospace; font-size: 8.3pt;
+        line-height: 1.45; overflow-x: auto; white-space: pre; page-break-inside: avoid;
+        border-left: 4px solid #0d3b66; margin: 8pt 0; }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  .kw { color: #ff7b72; } .fn { color: #d2a8ff; } .str { color: #a5d6ff; }
+  .num { color: #79c0ff; } .cm { color: #8b949e; font-style: italic; }
+  table { border-collapse: collapse; width: 100%; margin: 10pt 0; font-size: 9pt;
+          page-break-inside: avoid; }
+  th, td { border: 1px solid #b9c4d0; padding: 4px 7px; text-align: left; }
+  th { background: #0d3b66; color: #fff; font-family: sans-serif; font-size: 8.5pt; }
+  tr:nth-child(even) td { background: #f1f5f9; }
+  .best { background: #d8f3dc !important; font-weight: bold; }
+  .note { background: #fff8e6; border-left: 4px solid #f4a900; padding: 8px 12px;
+          margin: 10pt 0; border-radius: 4px; font-size: 9.5pt; page-break-inside: avoid; }
+  .formula { background: #f6f8fa; border: 1px solid #d0d7de; padding: 7px 12px;
+             margin: 8pt 0; border-radius: 4px; font-family: "SF Mono",monospace;
+             font-size: 9.5pt; text-align: center; page-break-inside: avoid; }
+  .tag { display: inline-block; background: #14507a; color: #fff; font-family: sans-serif;
+         font-size: 7.5pt; padding: 1px 6px; border-radius: 8px; vertical-align: middle; }
+  .lead { font-size: 11pt; color: #444; }
+  ul, ol { margin: 6pt 0; padding-left: 22pt; }
+  li { margin: 3pt 0; }
+  .cover { text-align: center; padding-top: 60pt; page-break-after: always; }
+  .cover .sub { font-size: 13pt; color: #555; margin-top: 10pt; }
+  .cover .meta { margin-top: 40pt; font-size: 10pt; color: #666; }
+  .toc { page-break-after: always; }
+  .toc li { margin: 4pt 0; }
+  a { color: #14507a; text-decoration: none; }
+  .small { font-size: 8.5pt; color: #666; }
+</style>
+</head>
+<body>
+
+<!-- ===================== COVER ===================== -->
+<div class="cover">
+  <div class="tag">ТЕХНИЧЕСКИЙ ОТЧЁТ · ML / GNN</div>
+  <h1 style="font-size:28pt; margin-top:18pt;">Линейка экспериментов<br>General MPNN</h1>
+  <div class="sub">Классификация хитов сигнал/шум на нейтринном телескопе Baikal-GVD<br>
+  Архитектура, механика кода и результаты 11 экспериментов (05–14 мая 2026)</div>
+  <div class="meta">
+    Сервер <code>baikal</code> (cluster62, RTX 4090) · каталог <code>~/experiments</code><br>
+    Источники: код экспериментов, <code>WALKTHROUGH.md</code>, <code>model_registry.json</code><br>
+    Подготовлено: 16 июня 2026
+  </div>
+</div>
+
+<!-- ===================== TOC ===================== -->
+<div class="toc">
+<h2 style="margin-top:0;">Содержание</h2>
+<ol>
+  <li><b>Задача и данные</b> — что классифицируем, какой граф, какая метрика</li>
+  <li><b>Фундамент: General MPNN</b> — слой <code>GeneralMPNNConv</code>, сеть <code>MPNN_FCLast</code>, пайплайн обучения</li>
+  <li><b>Ветка 1 — динамические рёбра по косинусной близости</b> (β=0.7, Top-8, β=0.5)</li>
+  <li><b>Ветка 2 — мастер-вершина</b> (среднее по хитам)</li>
+  <li><b>Ветка 3 — геометрия на рёбрах</b> (3 скаляра, 12-D, обучаемые векторы 3×8 и 3×32)</li>
+  <li><b>Ветка 4 — мастер с обучаемым токеном и вниманием</b> (+ удержание мастера на слое 4)</li>
+  <li><b>Сводная таблица и выводы</b></li>
+  <li><b>Шпаргалка: как объяснить этот код за 5 минут</b></li>
+</ol>
+</div>
+
+<!-- ===================== 1. TASK ===================== -->
+<h2>1. Задача и данные</h2>
+
+<p class="lead">Все эксперименты решают одну задачу: <b>бинарная классификация каждого хита</b>
+(срабатывания оптического модуля) в событии телескопа Baikal-GVD — <b>сигнал (1)</b> от
+черенковского излучения частицы или <b>шум (0)</b>.</p>
+
+<h3>1.1. Что такое «событие» и «хит»</h3>
+<p>Глубоководный нейтринный телескоп — это гирлянды (<i>стринги</i>) оптических модулей.
+Когда сквозь воду проходит мюон или развивается ливень от нейтрино, модули регистрируют
+фотоны — <b>хиты</b>. Каждое <b>событие</b> — это набор хитов; часть из них физический сигнал,
+часть — шум (биолюминесценция, ⁴⁰K, тёмновой ток ФЭУ). Модель должна почистить событие.</p>
+
+<p>Исходные данные лежат в <code>baikal_mc2020_multi_split_..._eq_norm.h5</code> (Monte-Carlo 2020).
+На хит даётся <b>5 нормированных признаков</b> (Z-score): заряд, время и координаты x, y, z модуля.
+События трёх типов: <code>muatm</code> (атмосферные мюоны — фон), <code>nuatm</code> (атмосферные
+нейтрино), <code>nue2</code> (электронные нейтрино). Метки <code>labels/data</code> — сигнал/шум по хиту.</p>
+
+<div class="note"><b>Важный нюанс пайплайна.</b> Эксперименты учатся не на сырых 5 признаках,
+а на <b>21 признаке</b>: 5 исходных + 16 инженерных, считаемых «на лету» функцией
+<code>add_features_21_norm</code> (см. §2.4). Данные предварительно нарезаны на графы и лежат
+шардами <code>.pt</code> в <code>data_processed_50k/{train,val}/</code> (~50k событий — отсюда «50k-пайплайн»).</p>
+
+<h3>1.2. Граф события: временной k-NN</h3>
+<p>Хиты в событии сортируются по времени и соединяются рёбрами с соседями по индексу:
+хиты <code>i</code> и <code>j</code> связаны, если <code>|i − j| ≤ k</code> (без петель). Базовое значение во всех
+экспериментах — <b>k = 4</b>. Это «локальный» временной граф: каждый хит видит 4 ближайших
+по времени до и 4 после.</p>
+
+<pre><code><span class="cm"># нарезка рёбер по времени внутри MediumDataset.__iter__</span>
+indices = np.arange(num_nodes)
+mask = (np.abs(indices[:, <span class="kw">None</span>] - indices) &lt;= self.k) &amp; (indices[:, <span class="kw">None</span>] != indices)
+data.edge_index = torch.from_numpy(np.array(np.where(mask))).long()</code></pre>
+
+<h3>1.3. Метрика качества</h3>
+<p>Поскольку важно <b>не потерять сигнал</b> при минимуме ложных срабатываний, основная метрика —
+<b>Precision при фиксированном Recall</b> (P@R), считается интерполяцией PR-кривой:</p>
+<div class="formula">P@R = np.interp(R_target, recall[::-1], precision[::-1])</div>
+<p>Изначально следили за <b>P@R0.9</b>. После того как базовый General MPNN выбил
+P@R0.9 = <b>0.9705</b> (06.05), планку подняли: с тех пор основная метрика — <b>P@R0.95</b>
+(precision при recall 0.95). Именно по best <b>V_P@R0.95</b> сравниваются все модели ниже.</p>
+
+<!-- ===================== 2. FOUNDATION ===================== -->
+<h2>2. Фундамент: General MPNN <span class="tag">2026-05-05</span></h2>
+
+<p>Базовый эксперимент <code>2026-05-05_general_mpnn_k4/train_general_mpnn.py</code> задаёт каркас,
+который все последующие 10 экспериментов лишь модифицируют точечно. Разберём его «по косточкам».</p>
+
+<p><b>Идея.</b> Ранее использовались готовые слои внимания <code>GATv2Conv</code>. Здесь их заменяют
+на собственную реализацию обобщённого Message Passing (MPNN), где и <b>сообщение</b>, и
+<b>обновление</b> узла — это полноценные MLP. Гипотеза подтвердилась: MLP-сообщения ловят
+сложные нелинейные взаимодействия соседних хитов лучше, чем линейные проекции + внимание GATv2.</p>
+
+<h3>2.1. Слой <code>GeneralMPNNConv</code> — сердце всей линейки</h3>
+<p>Слой наследует <code>torch_geometric.nn.MessagePassing</code> с агрегацией <code>aggr='mean'</code>.
+Парадигма MPNN состоит из трёх шагов; здесь они реализованы так:</p>
+
+<div class="formula">
+m<sub>ij</sub> = f([h<sub>i</sub> ‖ h<sub>j</sub>]) &nbsp;→&nbsp; a<sub>i</sub> = mean<sub>j∈N(i)</sub> m<sub>ij</sub> &nbsp;→&nbsp; h<sub>i</sub>' = u([h<sub>i</sub> ‖ a<sub>i</sub>])
+</div>
+
+<pre><code><span class="kw">class</span> <span class="fn">GeneralMPNNConv</span>(MessagePassing):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, in_channels, out_channels):
+        super().__init__(aggr=<span class="str">'mean'</span>)
+        hidden = max(in_channels, out_channels) * <span class="num">2</span>
+        <span class="cm"># f — генерация сообщения из пары [получатель, отправитель]</span>
+        self.f = nn.Sequential(
+            nn.Linear(<span class="num">2</span> * in_channels, hidden), nn.LayerNorm(hidden), nn.GELU(),
+            nn.Linear(hidden, out_channels), nn.LayerNorm(out_channels), nn.GELU())
+        <span class="cm"># u — обновление узла из [старое состояние, агрегат сообщений]</span>
+        self.u = nn.Sequential(
+            nn.Linear(in_channels + out_channels, hidden), nn.LayerNorm(hidden), nn.GELU(),
+            nn.Linear(hidden, out_channels), nn.LayerNorm(out_channels))
+
+    <span class="kw">def</span> <span class="fn">forward</span>(self, x, edge_index):
+        <span class="kw">return</span> self.propagate(edge_index, x=x)
+    <span class="kw">def</span> <span class="fn">message</span>(self, x_i, x_j):       <span class="cm"># x_i=получатель, x_j=отправитель</span>
+        <span class="kw">return</span> self.f(torch.cat([x_i, x_j], dim=<span class="num">1</span>))
+    <span class="kw">def</span> <span class="fn">update</span>(self, aggr_out, x):
+        <span class="kw">return</span> self.u(torch.cat([x, aggr_out], dim=<span class="num">1</span>))</code></pre>
+
+<p><b>Как это работает по шагам</b> (PyG вызывает их автоматически внутри <code>propagate</code>):</p>
+<ul>
+  <li><b><code>message</code></b>: для каждого ребра PyG подставляет признаки получателя <code>x_i</code>
+  и отправителя <code>x_j</code>. Их конкатенация (размер <code>2·in</code>) прогоняется через MLP <code>f</code> →
+  вектор сообщения размером <code>out</code>=256. <span class="small">GELU+LayerNorm дважды — нелинейное,
+  устойчивое к масштабу преобразование пары.</span></li>
+  <li><b>агрегация</b>: для каждого узла <code>i</code> усредняются (<code>mean</code>) все входящие сообщения <code>m<sub>ij</sub></code>.</li>
+  <li><b><code>update</code></b>: старое состояние узла <code>x</code> склеивается с агрегатом <code>aggr_out</code>
+  и прогоняется через MLP <code>u</code>. Последний <code>LayerNorm</code> <i>без</i> финального GELU — потому что
+  GELU применяется снаружи, вместе с residual-связью (см. §2.2).</li>
+</ul>
+<p>Скрытая размерность <code>hidden = max(in,out)·2</code> — «бутылочное горлышко наоборот»:
+MLP сначала расширяется, потом сжимается к <code>out</code>.</p>
+
+<h3>2.2. Сеть <code>MPNN_FCLast</code> — 3 локальных слоя + 1 глобальный</h3>
+<p>Архитектура «3 + 1»: три слоя на локальном временном графе k=4, затем один слой на
+<b>полном графе</b> (все хиты события связаны со всеми). Все слои с residual-связями.</p>
+
+<pre><code><span class="kw">class</span> <span class="fn">MPNN_FCLast</span>(torch.nn.Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, in_channels, out_channels):
+        self.convs, self.projs = ModuleList(), ModuleList()
+        self.convs.append(GeneralMPNNConv(in_channels, <span class="num">256</span>))   <span class="cm"># слой 1: 21→256</span>
+        self.projs.append(nn.Linear(in_channels, <span class="num">256</span>))         <span class="cm"># проекция для residual</span>
+        <span class="kw">for</span> _ <span class="kw">in</span> range(<span class="num">2</span>):                                    <span class="cm"># слои 2,3: 256→256</span>
+            self.convs.append(GeneralMPNNConv(<span class="num">256</span>, <span class="num">256</span>))
+            self.projs.append(nn.Identity())
+        self.fc_conv = GeneralMPNNConv(<span class="num">256</span>, <span class="num">256</span>)            <span class="cm"># слой 4: глобальный</span>
+        self.head = nn.Sequential(                            <span class="cm"># классификатор по хиту</span>
+            nn.Linear(<span class="num">256</span>,<span class="num">512</span>), nn.GELU(), nn.Linear(<span class="num">512</span>,<span class="num">256</span>), nn.GELU(), nn.Linear(<span class="num">256</span>,out_channels))
+
+    <span class="kw">def</span> <span class="fn">forward</span>(self, x, edge_index, batch_vector):
+        h = x
+        <span class="kw">for</span> i <span class="kw">in</span> range(<span class="num">3</span>):                                   <span class="cm"># локальные слои + residual + GELU</span>
+            h = F.gelu(self.convs[i](h, edge_index) + self.projs[i](h))
+        fc_edge_index = get_complete_edge_index(batch_vector)  <span class="cm"># полный граф по событию</span>
+        h = F.gelu(self.fc_conv(h, fc_edge_index) + h)        <span class="cm"># глобальный слой + residual</span>
+        <span class="kw">return</span> self.head(h)                                   <span class="cm"># логиты [N, 2] на каждый хит</span></code></pre>
+
+<p><b>Зачем «3 + 1».</b> Локальные слои распространяют информацию по временным соседям
+(черенковский фронт — это причинно-временная структура). Но шум может быть разбросан по всему
+событию, а сигнальные хиты — далеко друг от друга по индексу. Поэтому <b>финальный слой на
+полном графе</b> даёт каждому хиту «увидеть» всё событие сразу — это и был ключевой приём
+бейзлайна GAT FC_Last, перенесённый в MPNN.</p>
+
+<p><b>Residual-связи.</b> <code>F.gelu(conv(h) + proj(h))</code> — на первом слое <code>proj</code> это
+<code>Linear(21→256)</code> (чтобы размерности сошлись), дальше <code>Identity</code>. Это классический
+приём против затухания градиента в глубоких GNN и против over-smoothing.</p>
+
+<p><b>Полный граф</b> строится поблочно, чтобы хиты разных событий в батче не смешивались:</p>
+<pre><code><span class="kw">def</span> <span class="fn">get_complete_edge_index</span>(batch_vector):
+    counts = torch.bincount(batch_vector)        <span class="cm"># сколько хитов в каждом событии</span>
+    <span class="kw">for</span> count <span class="kw">in</span> counts:                          <span class="cm"># для каждого события — полный граф</span>
+        nodes = torch.arange(offset, offset+count)
+        row = nodes.repeat_interleave(count); col = nodes.repeat(count)
+        <span class="cm"># ... склеивает блоки в один edge_index</span></code></pre>
+
+<h3>2.3. Обучение: «виртуальные эпохи» и потоковый датасет</h3>
+<p><code>MediumDataset</code> — это <code>IterableDataset</code>, который <b>бесконечно</b> крутит шарды
+<code>.pt</code>, перемешивая и файлы, и графы внутри. Понятия «эпоха» в обычном смысле нет —
+вместо этого вводится <b>виртуальная эпоха</b> = <code>VIRTUAL_EPOCH_SIZE = 200</code> батчей.
+Всего <code>TOTAL_EPOCHS = 1000</code> виртуальных эпох.</p>
+
+<pre><code><span class="kw">for</span> i, batch <span class="kw">in</span> enumerate(train_loader):               <span class="cm"># бесконечный поток</span>
+    batch = add_features_21_norm(batch.to(DEVICE))      <span class="cm"># 5 → 21 признак на лету</span>
+    out = model(batch.x, batch.edge_index, batch.batch)
+    loss = F.cross_entropy(out, batch.y); loss.backward(); optimizer.step()
+    <span class="kw">if</span> (i + <span class="num">1</span>) % VIRTUAL_EPOCH_SIZE == <span class="num">0</span>:              <span class="cm"># раз в 200 батчей — лог + валидация</span>
+        v_loss, v_prec, v_rec, v_p = evaluate(model, val_loader)
+        <span class="kw">if</span> epoch % <span class="num">100</span> == <span class="num">0</span>: torch.save(model.state_dict(), ...)</code></pre>
+
+<p>Оптимизатор — <b>Adam, lr = 1e-4</b> (фиксированный, без планировщика). Потеря —
+<b>cross-entropy</b> на 2 класса. Валидация (<code>evaluate</code>) гоняет 50 батчей <code>val</code> и
+считает loss, precision, recall, P@R. Чекпоинты — каждые 100 эпох.</p>
+
+<h3>2.4. <code>add_features_21_norm</code> — инженерия 16 признаков</h3>
+<p>Эта функция превращает 5 сырых признаков в 21. К исходным <code>[q, t, x, y, z]</code> добавляются
+16 физически осмысленных величин и нормируются заранее посчитанной статистикой
+(<code>tools/feat_stats_21.pt</code>). Ключевые из них:</p>
+<ul>
+  <li><b>s² = (c·Δt)² − Δr²</b> — пространственно-временной интервал относительно первого хита
+  (<code>c = 0.225</code> — скорость света в воде в этих единицах). Сигнальные хиты лежат близко к
+  световому конусу → <code>s²≈0</code>.</li>
+  <li><b>tof = Δt − Δr/c</b> — «time of flight residual», тоже мера причинной согласованности.</li>
+  <li>геометрия модуля: <code>r_xy, φ, ρ, cosθ</code>; соседские агрегаты: <code>mean_dist_neigh,
+  neigh_charge, q_rel_mean</code>; стринговые: <code>hits_on_string, z_span</code>; событийные:
+  <code>n_hits, duration</code>.</li>
+</ul>
+<div class="note"><b>Зачем это знать.</b> Колонки 1–4 этого 21-вектора (<code>t, x, y, z</code> в Z-score) позже
+переиспользуются веткой «геометрия на рёбрах» (§5) для вычисления попарных <code>Δt, Δr, s²</code>.
+То есть признаки рёбер живут в том же безразмерном пространстве, что и признаки узлов.</div>
+
+<p><b>Результат бейзлайна:</b> best V_P@R0.9 = <b>0.9705</b> (эп. 985), best V_P@R0.95 = <b>0.9383</b>,
+финальный loss 0.0207, 3 072 258 параметров. Это «планка», относительно которой меряются все
+остальные эксперименты.</p>
+
+<!-- ===================== 3. COSSIM ===================== -->
+<h2>3. Ветка 1 — динамические рёбра по косинусной близости</h2>
+<p>Первая гипотеза улучшения: <b>добавлять рёбра «на лету»</b> между хитами, чьи скрытые
+состояния похожи (косинусная близость), — чтобы сигнальные хиты «находили» друг друга поверх
+жёсткого временного графа. Базовый граф k=4 остаётся; динамика добавляется <b>на слоях 2 и 3</b>.
+Из-за квадратичного роста рёбер батч уменьшен со 128 до <b>32</b>.</p>
+
+<h3>3.1. Порог β=0.7 <span class="tag">2026-05-07</span></h3>
+<pre><code><span class="kw">def</span> <span class="fn">get_similarity_edges</span>(h, batch_vector, threshold=<span class="num">0.7</span>):
+    <span class="kw">for</span> count <span class="kw">in</span> counts:                       <span class="cm"># отдельно по каждому событию (память)</span>
+        h_norm = F.normalize(h_graph, p=<span class="num">2</span>, dim=<span class="num">1</span>)
+        sim = torch.mm(h_norm, h_norm.t())       <span class="cm"># матрица косинусов n×n</span>
+        mask = sim &gt; threshold; mask.fill_diagonal_(<span class="kw">False</span>)  <span class="cm"># без петель</span>
+        row, col = torch.where(mask)             <span class="cm"># рёбра, где близость &gt; 0.7</span></code></pre>
+<pre><code><span class="cm"># в forward: слой 1 — только база; слои 2,3 — база ∪ похожие рёбра</span>
+h = F.gelu(self.convs[<span class="num">0</span>](h, edge_index) + self.projs[<span class="num">0</span>](h))
+<span class="kw">for</span> i <span class="kw">in</span> range(<span class="num">1</span>, <span class="num">3</span>):
+    sim_edges = get_similarity_edges(h, batch_vector, threshold=<span class="num">0.7</span>)
+    curr = torch.unique(torch.cat([edge_index, sim_edges], dim=<span class="num">1</span>), dim=<span class="num">1</span>)  <span class="cm"># объединение без дублей</span>
+    h = F.gelu(self.convs[i](h, curr) + self.projs[i](h))</code></pre>
+<p><b>Результат:</b> best V_P@R0.95 = <b>0.9364</b> — <i>ниже</i> бейзлайна (0.9383). Жёсткий порог
+вносит больше шума, чем сигнала.</p>
+
+<h3>3.2. Top-8 соседей <span class="tag">2026-05-08</span></h3>
+<p>Вместо порога — ровно <b>8 ближайших</b> по косинусу соседей на узел (более регулярный граф):</p>
+<pre><code><span class="kw">def</span> <span class="fn">get_topk_similarity_edges</span>(h, batch_vector, k=<span class="num">8</span>):
+    sim = torch.mm(h_norm, h_norm.t())
+    sim.fill_diagonal_(-float(<span class="str">'inf'</span>))          <span class="cm"># петли не попадут в top-k</span>
+    actual_k = min(k, count - <span class="num">1</span>)               <span class="cm"># на случай маленьких событий</span>
+    _, topk_indices = torch.topk(sim, actual_k, dim=<span class="num">1</span>)  <span class="cm"># 8 лучших соседей</span></code></pre>
+<p><b>Результат:</b> best V_P@R0.95 = <b>0.9337</b> — ещё ниже. Фиксированное число рёбер не помогло.</p>
+
+<h3>3.3. Мягкий порог β=0.5 <span class="tag">2026-05-13</span></h3>
+<p>Тот же код, что §3.1, но <code>threshold=0.5</code> → больше дополнительных рёбер.
+<b>Результат:</b> best V_P@R0.95 = <b>0.9387</b> — чуть выше β=0.7 и едва-едва выше бейзлайна,
+но в пределах шума. В этом же эксперименте сделана визуализация матриц смежности
+(<code>plot_adjacency_heatmaps.py</code>): база k=4 против база ∪ cos(h)&gt;0.5.</p>
+
+<div class="note"><b>Вывод по ветке 1.</b> Динамические рёбра по косинусу скрытых состояний
+<b>не дали улучшения</b> ни в одной форме (порог 0.7/0.5, top-8). Эвристика добавления рёбер
+мешает протеканию градиентов и зашумляет позднее обучение. Базовый «3+1» остаётся сильнее.</div>
+
+<!-- ===================== 4. MASTER ===================== -->
+<h2>4. Ветка 2 — мастер-вершина <span class="tag">2026-05-09</span></h2>
+<p>Другая идея иерархии: добавить в каждое событие <b>одну «мастер»-вершину</b>, соединённую
+двунаправленной звездой со всеми хитами. Она работает как быстрый глобальный канал «событие ↔ хит»
+уже на локальных слоях, не усложняя сообщение узел-узел.</p>
+
+<p>Признак мастера — <b>среднее по признакам всех хитов</b> события (тот же размер 21):</p>
+<pre><code><span class="kw">def</span> <span class="fn">append_master_vertex</span>(batch):
+    master_x = scatter(x, b_idx, dim=<span class="num">0</span>, reduce=<span class="str">"mean"</span>)   <span class="cm"># 1 мастер на событие = mean(хиты)</span>
+    x_full = torch.cat([x, master_x], dim=<span class="num">0</span>)            <span class="cm"># хиты + мастера в конце</span>
+    m_global = num_real + b_idx                          <span class="cm"># индекс мастера события</span>
+    hits = torch.arange(num_real)
+    ei_master = torch.stack([torch.cat([hits, m_global]),  <span class="cm"># звезда хит→мастер</span>
+                             torch.cat([m_global, hits])]) <span class="cm"># и мастер→хит</span>
+    edge_index_full = torch.cat([ei, ei_master], dim=<span class="num">1</span>)  <span class="cm"># база k=4 + звезда</span>
+    <span class="kw">return</span> x_full, edge_index_full, b_idx, num_real</code></pre>
+
+<p><b>Слои 1–3</b> идут по объединённому графу (хиты + мастер + звезда). На <b>слое 4</b> мастер
+<i>отбрасывается</i> — глобальный полный граф строится только по хитам, классификация только по хитам:</p>
+<pre><code>h_hits = h[:num_real]                          <span class="cm"># берём только узлы-хиты</span>
+fc_ei = get_complete_edge_index(batch_hits)    <span class="cm"># полный граф по хитам</span>
+h_hits = F.gelu(self.fc_conv(h_hits, fc_ei) + h_hits)
+<span class="kw">return</span> self.head(h_hits)</code></pre>
+
+<p><b>Результат:</b> best V_P@R0.95 = <b>0.9431</b> — <b>+0.005</b> к бейзлайну. Это первый стабильный
+прирост в линейке. Интерпретация: дешёвый иерархический канал даёт хитам общий контекст события
+с самых ранних слоёв.</p>
+
+<!-- ===================== 5. EDGE GEOM ===================== -->
+<h2>5. Ветка 3 — геометрия на рёбрах</h2>
+<p>Третья идея: вместо того чтобы менять <i>структуру</i> графа, обогатить <i>сообщения</i> явной
+<b>попарной геометрией</b>. Сообщение теперь видит не только <code>[h<sub>i</sub>, h<sub>j</sub>]</code>, но и
+вектор признаков ребра <code>e<sub>ij</sub></code>.</p>
+
+<h3>5.1. Три скаляра e<sub>ij</sub> = [Δt, Δr, s²] <span class="tag">2026-05-10</span></h3>
+<p>Признаки ребра считаются из зафиксированных <code>t, x, y, z</code> (колонки 1–4 входного 21-вектора,
+в Z-score). Важно: они <b>не обучаются и не меняются между слоями</b> — чистая геометрия.</p>
+<pre><code><span class="kw">def</span> <span class="fn">geom_edge_attr</span>(tzxy, edge_index):
+    src, dst = edge_index[<span class="num">0</span>], edge_index[<span class="num">1</span>]      <span class="cm"># PyG: src=j (отправитель), dst=i</span>
+    dt = tzxy[src,<span class="num">0</span>] - tzxy[dst,<span class="num">0</span>]
+    diff = tzxy[src,<span class="num">1</span>:<span class="num">4</span>] - tzxy[dst,<span class="num">1</span>:<span class="num">4</span>]
+    dr = torch.sqrt((diff*diff).sum(-<span class="num">1</span>) + <span class="num">1e-8</span>)
+    s2 = (C_WATER*dt)**<span class="num">2</span> - dr**<span class="num">2</span>             <span class="cm"># интервал на ребре</span>
+    <span class="kw">return</span> torch.stack([dt, dr, s2], dim=-<span class="num">1</span>)</code></pre>
+<pre><code><span class="cm"># слой принимает edge_attr и склеивает его в сообщение:</span>
+<span class="kw">class</span> <span class="fn">GeneralMPNNConvEdge</span>(MessagePassing):
+    in_f = <span class="num">2</span> * in_channels + edge_dim       <span class="cm"># вход message-MLP теперь шире</span>
+    <span class="kw">def</span> <span class="fn">message</span>(self, x_i, x_j, edge_attr):
+        <span class="kw">return</span> self.f(torch.cat([x_i, x_j, edge_attr], dim=-<span class="num">1</span>))</code></pre>
+<p><b>Результат:</b> best V_P@R0.95 = <b>0.9411</b> — уверенный плюс к 0.9383, причём <i>без</i> мастера.
+Из-за тяжёлого FC-слоя с рёбрами случился OOM при batch=128 → батч понижен до 48.</p>
+
+<h3>5.2. 12-D геометрия + мастер на всех слоях <span class="tag">2026-05-11</span></h3>
+<p>Скрещивание ветки 2 и 3. Признак ребра расширен до <b>12 чисел</b>: к <code>Δt, Δr, s²</code> добавлены
+<code>|Δt|</code>, остаток tof, единичный вектор разности <code>(ux,uy,uz)</code>, косинус угла между
+радиус-векторами концов, <code>log(Δr)</code>, <code>Δr_xy</code>, <code>|Δz|</code>.</p>
+<pre><code>order: dt, dr, s2, |dt|, tof_edge, ux, uy, uz, cos_angle_origin, log_dr, dr_xy, |dz|</code></pre>
+<p>Ключевое отличие от §4: на <b>слое 4 мастер НЕ отбрасывается</b> — граф = полный по хитам ∪ звезда
+мастер↔хиты. Сообщение всюду — MLP от <code>[h<sub>i</sub>, h<sub>j</sub>, e<sub>ij</sub>]</code>.</p>
+<p><b>Результат:</b> best V_P@R0.95 = <b>0.9430</b> — на уровне чистого мастера (0.9431). Богатая
+геометрия поверх мастера <i>отдельного</i> скачка в этом прогоне не дала.</p>
+
+<h3>5.3. Обучаемое разложение 3×8 и 3×32 <span class="tag">2026-05-11</span></h3>
+<p>Главная находка ветки. Те же три физических скаляра <code>[Δt, Δr, s²]</code>, но каждый
+<b>раскладывается по обучаемому базису</b>: скаляр умножается на обучаемый вектор размерности 8
+(или 32) — отдельный <b>на каждый слой</b>. Получается «разреженное обучаемое кодирование» рёбер.</p>
+<pre><code><span class="kw">class</span> <span class="fn">GeneralMPNNConvEdgeProductEmb</span>(MessagePassing):
+    self.edge_vecs = nn.Parameter(torch.randn(EDGE_NUM_SCALARS, EDGE_VEC_DIM) * <span class="num">0.02</span>)  <span class="cm"># 3×8</span>
+    <span class="kw">def</span> <span class="fn">embed_edges</span>(self, edge_attr):
+        <span class="cm"># [E,3,1] * [1,3,8] → [E,3,8] → [E,24]: каждый скаляр × свой вектор</span>
+        e = edge_attr[:, :<span class="num">3</span>].unsqueeze(-<span class="num">1</span>) * self.edge_vecs.unsqueeze(<span class="num">0</span>)
+        <span class="kw">return</span> e.reshape(edge_attr.size(<span class="num">0</span>), EDGE_MSG_DIM)        <span class="cm"># 3·8 = 24</span>
+    <span class="kw">def</span> <span class="fn">message</span>(self, x_i, x_j, edge_emb):
+        <span class="kw">return</span> self.f(torch.cat([x_i, x_j, edge_emb], dim=-<span class="num">1</span>))</code></pre>
+<p><b>Почему это лучше «сырых» трёх чисел.</b> Подавая <code>Δt</code> одним числом, мы заставляем
+первый <code>Linear</code> сразу «решить», как его смешать с 512 другими входами. Разложение
+<code>Δt·w</code> (w∈R⁸) даёт сети <b>8 обучаемых «каналов»</b> на каждый физический скаляр — мягкое
+позиционное кодирование, которое легче оптимизировать.</p>
+<p><b>Результаты:</b> 3×8 → best V_P@R0.95 = <b>0.9446</b> (лучшая точка среди всех кодировок рёбер!);
+3×32 → <b>0.9441</b> (пик не выше, но финальная валидация стабильнее). Вывод: <b>размерность 8
+достаточна</b>, 32 не даёт монотонного выигрыша.</p>
+
+<!-- ===================== 6. ATTN ===================== -->
+<h2>6. Ветка 4 — мастер с обучаемым токеном и вниманием</h2>
+
+<h3>6.1. Attention-токен вместо среднего <span class="tag">2026-05-13</span></h3>
+<p>Возврат к мастеру (ветка 2), но инициализация умнее. Вместо <b>среднего</b> по хитам —
+<b>обучаемый [CLS]-подобный токен</b> + агрегация хитов через <b>softmax-внимание</b>
+(один обучаемый запрос <code>q</code> на всю сеть):</p>
+<div class="formula">
+α<sub>i</sub> = softmax<sub>i</sub>( (W<sub>k</sub> x<sub>i</sub>)·q / √d ) &nbsp;,&nbsp;
+master = token + MLP( Σ<sub>i</sub> α<sub>i</sub> W<sub>v</sub> x<sub>i</sub> )
+</div>
+<pre><code><span class="kw">class</span> <span class="fn">MasterAttentionToken</span>(nn.Module):
+    self.master_embed = nn.Parameter(torch.zeros(<span class="num">1</span>, in_channels))   <span class="cm"># обучаемый [CLS]</span>
+    self.key_lin = nn.Linear(in_channels, attn_dim, bias=<span class="kw">False</span>)     <span class="cm"># W_k</span>
+    self.val_lin = nn.Linear(in_channels, attn_dim, bias=<span class="kw">False</span>)     <span class="cm"># W_v</span>
+    self.query   = nn.Parameter(torch.randn(<span class="num">1</span>, attn_dim) * <span class="num">0.02</span>)   <span class="cm"># обучаемый запрос q</span>
+    <span class="kw">def</span> <span class="fn">forward</span>(self, x, b_idx):
+        k, v = self.key_lin(x), self.val_lin(x)
+        logits = (k * self.query).sum(-<span class="num">1</span>) / self.scale       <span class="cm"># √d масштаб</span>
+        alpha = softmax(logits, b_idx)                       <span class="cm"># softmax ВНУТРИ события</span>
+        agg = scatter(alpha.unsqueeze(-<span class="num">1</span>) * v, b_idx, reduce=<span class="str">"sum"</span>)  <span class="cm"># взвешенная сумма</span>
+        <span class="kw">return</span> self.master_embed + self.mlp(agg)             <span class="cm"># токен + поправка</span></code></pre>
+<p>Здесь <code>softmax(logits, b_idx)</code> из PyG нормирует веса <b>в пределах каждого события</b>
+(сегментный softmax). <code>ATTN_DIM=128</code>, batch=128. Звезда мастер↔хиты и FC-по-хитам на слое 4 —
+как в §4.</p>
+<p><b>Результат:</b> best V_P@R0.95 = <b>0.9423</b> — чуть <i>ниже</i> мастера со средним (0.9431).
+На этом прогоне замена среднего на внимание сама по себе пика не подняла.</p>
+
+<h3>6.2. + удержание мастера на слое 4 <span class="tag">2026-05-14</span> — лучший в ветке</h3>
+<p>Тот же attention-токен, но на <b>слое 4 мастер не отбрасывается</b>: финальный граф =
+полный по хитам ∪ звезда мастер↔хиты (объединение приёмов §4 и §5.2).</p>
+<pre><code><span class="kw">def</span> <span class="fn">get_fc_edge_index_with_master</span>(batch_hits, num_real):
+    hh = get_complete_edge_index(batch_hits)        <span class="cm"># полный граф по хитам</span>
+    masters = (num_real + batch_hits)
+    ei_star = torch.stack([torch.cat([hits, masters]), torch.cat([masters, hits])])
+    <span class="kw">return</span> torch.cat([hh, ei_star], dim=<span class="num">1</span>)          <span class="cm"># + звезда мастера</span>
+<span class="cm"># forward слой 4:</span>
+fc_ei = get_fc_edge_index_with_master(batch_hits, num_real)
+h = F.gelu(self.fc_conv(h, fc_ei) + h)
+<span class="kw">return</span> self.head(h[:num_real])                     <span class="cm"># голова только на хитах</span></code></pre>
+<p><b>Результат:</b> best V_P@R0.95 = <b>0.9445</b>, финал <b>0.9419</b>. Удержание мастера на FC-слое дало
+<b>+0.0022</b> к варианту §6.1 и победило мастер-со-средним и по пику, и по финалу. Это —
+лучшая «мастер»-конфигурация линейки, вровень с лучшей «рёберной» (3×8 = 0.9446).</p>
+
+<!-- ===================== 7. SUMMARY ===================== -->
+<h2>7. Сводная таблица и выводы</h2>
+<p>Все модели — 1000 виртуальных эпох, Adam lr=1e-4, k=4, 50k-пайплайн. Метрика — <b>best V_P@R0.95</b>
+(если не указано иное). Зелёным — лучшие точки.</p>
+
+<table>
+<tr><th>#</th><th>Дата</th><th>Эксперимент</th><th>Ключевая механика</th><th>Параметры</th><th>Batch</th><th>best V_P@R0.95</th></tr>
+<tr><td>1</td><td>05-05</td><td>General MPNN (база)</td><td>MLP-message + mean, «3+1», FC last</td><td>3 072 258</td><td>128</td><td>0.9383 <span class="small">(P@R0.9=0.9705)</span></td></tr>
+<tr><td>2</td><td>05-07</td><td>CosSim β=0.7</td><td>динам. рёбра cos&gt;0.7 на слоях 2–3</td><td>3 072 258</td><td>32</td><td>0.9364</td></tr>
+<tr><td>3</td><td>05-08</td><td>CosSim Top-8</td><td>8 ближайших по cos на слоях 2–3</td><td>3 072 258</td><td>32</td><td>0.9337</td></tr>
+<tr><td>4</td><td>05-13</td><td>CosSim β=0.5</td><td>динам. рёбра cos&gt;0.5</td><td>3 072 258</td><td>32</td><td>0.9387</td></tr>
+<tr><td>5</td><td>05-09</td><td>Master vertex (mean)</td><td>мастер=среднее, звезда, слои 1–3</td><td>3 072 258</td><td>128</td><td>0.9431</td></tr>
+<tr><td>6</td><td>05-10</td><td>Edge geom (3 скаляра)</td><td>e<sub>ij</sub>=[Δt,Δr,s²] в message</td><td>3 078 402</td><td>48</td><td>0.9411</td></tr>
+<tr><td>7</td><td>05-11</td><td>Master + 12-D edge (все слои)</td><td>мастер на слое 4 + 12 призн. ребра</td><td>3 096 834</td><td>48</td><td>0.9430</td></tr>
+<tr class="best"><td>8</td><td>05-11</td><td>Edge3 learnable 3×8</td><td>скаляр × обучаемый вектор R⁸/слой</td><td>3 121 506</td><td>48</td><td>0.9446</td></tr>
+<tr><td>9</td><td>05-11</td><td>Edge3 learnable 3×32</td><td>то же, вектор R³²</td><td>3 269 250</td><td>48</td><td>0.9441</td></tr>
+<tr><td>10</td><td>05-13</td><td>Master attn token</td><td>[CLS]+softmax-внимание, FC по хитам</td><td>3 116 716</td><td>128</td><td>0.9423</td></tr>
+<tr class="best"><td>11</td><td>05-14</td><td>Master attn token + FC master</td><td>то же + мастер на слое 4</td><td>3 116 716</td><td>128</td><td>0.9445</td></tr>
+</table>
+
+<h3>7.1. Главные выводы</h3>
+<ol>
+  <li><b>MPNN дал фундамент.</b> Замена GATv2 на собственный слой с MLP-сообщениями и mean-агрегацией —
+  самый крупный скачок (P@R0.9 0.957→0.9705). MLP-сообщения &gt; линейное внимание для этой задачи.</li>
+  <li><b>Динамические рёбра по косинусу не работают.</b> Все три варианта (0.7 / 0.5 / top-8) — на уровне
+  или ниже бейзлайна. Эвристическое до-связывание зашумляет градиенты.</li>
+  <li><b>Мастер-вершина — самый стабильный простой прирост</b> (+0.005). Дешёвый иерархический канал
+  «событие↔хит».</li>
+  <li><b>Геометрия на рёбрах систематически помогает</b>, а лучший способ её подать — не сырыми числами,
+  а <b>обучаемым разложением</b> «скаляр × вектор» (3×8 = 0.9446 — лучшая точка линейки).</li>
+  <li><b>Удержание мастера на финальном FC-слое</b> + attention-токен даёт лучшую «мастер»-конфигурацию
+  (0.9445), вровень с лучшей «рёберной».</li>
+</ol>
+
+<div class="note"><b>Две перспективные ветки для скрещивания:</b> «обучаемые рёбра 3×8» (§5.3) и
+«attention-мастер с FC-master» (§6.2) — обе на ~0.9445, но улучшают <i>разные</i> части модели
+(сообщения vs иерархия). Их объединение — естественный следующий шаг.</div>
+
+<div class="note small"><b>Замечание о терминологии в дневнике.</b> В раннем плане встречается фраза
+«General MPNN поднял P@R0.95 до 0.9686» — это <b>ошибка</b>: 0.9686 относится к P@R<b>0.9</b>, а не 0.95.
+Для сравнений по основной метрике у бейзлайна нужно брать P@R0.95 = <b>0.9383</b>. (Зафиксировано в
+самом <code>WALKTHROUGH.md</code> от 14.05.)</div>
+
+<!-- ===================== 8. CHEATSHEET ===================== -->
+<h2>8. Шпаргалка: объяснить этот код за 5 минут</h2>
+<ol>
+  <li><b>Задача:</b> на каждый хит события Baikal-GVD предсказать сигнал/шум. Метрика — precision при
+  recall 0.95.</li>
+  <li><b>Вход:</b> 5 сырых признаков → 21 (функция <code>add_features_21_norm</code>, физика: s², tof,
+  геометрия, агрегаты соседей).</li>
+  <li><b>Граф:</b> хиты сортированы по времени, ребро если <code>|i−j|≤4</code> (k=4).</li>
+  <li><b>Слой <code>GeneralMPNNConv</code>:</b> сообщение = MLP([h<sub>i</sub>,h<sub>j</sub>]), агрегация = mean,
+  обновление = MLP([h, агрегат]). Всё с LayerNorm+GELU.</li>
+  <li><b>Сеть «3+1»:</b> 3 слоя на локальном графе + 1 на полном графе события, везде residual,
+  затем MLP-голова → 2 логита на хит.</li>
+  <li><b>Обучение:</b> бесконечный <code>IterableDataset</code>, «виртуальная эпоха» = 200 батчей,
+  1000 эпох, Adam lr=1e-4, cross-entropy.</li>
+  <li><b>Что улучшали (4 ветки):</b> (1) динам. рёбра по косинусу — <i>не помогло</i>;
+  (2) мастер-вершина — <i>+0.005</i>; (3) геометрия рёбер, лучшая форма — обучаемое разложение 3×8
+  — <i>лучшая точка 0.9446</i>; (4) attention-мастер + FC-master — <i>0.9445</i>.</li>
+  <li><b>Структура каждого скрипта одинакова:</b> CONFIG → <code>add_features_21_norm</code> →
+  хелперы графа → <code>GeneralMPNNConv[*]</code> → модель → <code>MediumDataset</code> →
+  <code>calculate_metrics/evaluate</code> → <code>train()</code>. Эксперименты отличаются <b>точечно</b>
+  (одна функция или один метод <code>forward</code>) — сравнивайте через <code>diff</code> с базой.</li>
+</ol>
+
+<p class="small" style="margin-top:24pt; border-top:1px solid #ccc; padding-top:8pt;">
+Отчёт собран по исходному коду 11 экспериментов в <code>~/experiments/2026-05-*</code>, дневнику
+<code>WALKTHROUGH.md</code> и реестру <code>model_registry.json</code>. Локальные копии кода —
+в <code>~/baikal/experiments/</code>.</p>
+
+</body>
+</html>
